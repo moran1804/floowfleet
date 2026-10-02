@@ -1,5 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+
+function Logo({ c }: { c: { name: string; domain: string } }) {
+  const [err, setErr] = useState(false);
+  return (
+    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border bg-card">
+      {err ? (
+        <span className="text-sm font-semibold text-primary">{initials(c.name)}</span>
+      ) : (
+        <img src={`https://www.google.com/s2/favicons?domain=${c.domain}&sz=128`} alt={`${c.name} logo`} className="size-7 object-contain" loading="lazy" onError={() => setErr(true)} />
+      )}
+    </span>
+  );
+}
 import { Search, Check } from "lucide-react";
 import { seo } from "@/lib/seo";
 import { PageHeader, Pill } from "@/components/ff";
@@ -9,52 +22,51 @@ export const Route = createFileRoute("/marketplace")({
   component: Marketplace,
 });
 
-type C = { name: string; cat: string; desc: string; featured?: boolean; connected?: boolean };
+type C = { name: string; domain: string; cat: string; desc: string; featured?: boolean; connected?: boolean };
 
 const CONNECTORS: C[] = [
   // Telematics
-  { name: "Geotab", cat: "Telematics", desc: "Pull live location, trips and engine data from Geotab GO devices.", featured: true },
-  { name: "Verizon Connect", cat: "Telematics", desc: "Sync vehicles, trips and driver behaviour from Reveal." },
-  { name: "Samsara", cat: "Telematics", desc: "Import GPS, dashcam events and diagnostics from Samsara." },
-  { name: "Teletrac Navman", cat: "Telematics", desc: "Bring Director trips and alerts into FloowFleet." },
-  { name: "Quartix", cat: "Telematics", desc: "UK vehicle tracking data, trips and timesheets." },
-  { name: "Webfleet", cat: "Telematics", desc: "Bridgestone Webfleet positions, trips and driving events." },
-  { name: "Masternaut", cat: "Telematics", desc: "Michelin Connected Fleet tracking and behaviour data." },
-  { name: "Trakm8", cat: "Telematics", desc: "UK telematics boxes and RH600 camera events." },
+  { name: "Geotab", domain: "geotab.com", cat: "Telematics", desc: "Pull live location, trips and engine data from Geotab GO devices.", featured: true },
+  { name: "Verizon Connect", domain: "verizonconnect.com", cat: "Telematics", desc: "Sync vehicles, trips and driver behaviour from Reveal." },
+  { name: "Samsara", domain: "samsara.com", cat: "Telematics", desc: "Import GPS, dashcam events and diagnostics from Samsara." },
+  { name: "Teletrac Navman", domain: "teletracnavman.com", cat: "Telematics", desc: "Bring Director trips and alerts into FloowFleet." },
+  { name: "Quartix", domain: "quartix.com", cat: "Telematics", desc: "UK vehicle tracking data, trips and timesheets." },
+  { name: "Webfleet", domain: "webfleet.com", cat: "Telematics", desc: "Bridgestone Webfleet positions, trips and driving events." },
+  { name: "Masternaut", domain: "masternaut.com", cat: "Telematics", desc: "Michelin Connected Fleet tracking and behaviour data." },
+  { name: "Trakm8", domain: "trakm8.com", cat: "Telematics", desc: "UK telematics boxes and RH600 camera events." },
   // Connected car
-  { name: "Smartcar", cat: "Connected car", desc: "Connect 40+ car brands with no hardware — odometer, location, fuel.", featured: true, connected: true },
-  { name: "High Mobility", cat: "Connected car", desc: "OEM-grade data from European manufacturers." },
-  { name: "Ford Pro", cat: "Connected car", desc: "Native Transit and Ranger data via Ford Pro Telematics." },
-  { name: "Mercedes-Benz Vans", cat: "Connected car", desc: "Sprinter and Vito data through Mercedes PRO connect." },
-  { name: "Volkswagen We Connect", cat: "Connected car", desc: "Crafter, Transporter and Caddy vehicle data." },
-  { name: "Tesla Fleet API", cat: "Connected car", desc: "Charge level, location and mileage for Tesla vehicles." },
+  { name: "Smartcar", domain: "smartcar.com", cat: "Connected car", desc: "Connect 40+ car brands with no hardware — odometer, location, fuel.", featured: true, connected: true },
+  { name: "High Mobility", domain: "high-mobility.com", cat: "Connected car", desc: "OEM-grade data from European manufacturers." },
+  { name: "Ford Pro", domain: "fordpro.com", cat: "Connected car", desc: "Native Transit and Ranger data via Ford Pro Telematics." },
+  { name: "Mercedes-Benz Vans", domain: "mercedes-benz.com", cat: "Connected car", desc: "Sprinter and Vito data through Mercedes PRO connect." },
+  { name: "Volkswagen We Connect", domain: "volkswagen.com", cat: "Connected car", desc: "Crafter, Transporter and Caddy vehicle data." },
+  { name: "Tesla Fleet API", domain: "tesla.com", cat: "Connected car", desc: "Charge level, location and mileage for Tesla vehicles." },
   // Fleet software
-  { name: "Volaris", cat: "Fleet software", desc: "Two-way sync with Volaris fleet operations software.", featured: true },
-  { name: "Chevin FleetWave", cat: "Fleet software", desc: "Share vehicle records, mileage and compliance with FleetWave." },
-  { name: "Fleetio", cat: "Fleet software", desc: "Send odometer readings and issues to Fleetio." },
-  { name: "Jaama Key2", cat: "Fleet software", desc: "Keep vehicles and drivers in step with Key2." },
+  { name: "Volaris", domain: "volarisgroup.com", cat: "Fleet software", desc: "Two-way sync with Volaris fleet operations software.", featured: true },
+  { name: "Chevin FleetWave", domain: "chevinfleet.com", cat: "Fleet software", desc: "Share vehicle records, mileage and compliance with FleetWave." },
+  { name: "Fleetio", domain: "fleetio.com", cat: "Fleet software", desc: "Send odometer readings and issues to Fleetio." },
+  { name: "Jaama Key2", domain: "jaama.co.uk", cat: "Fleet software", desc: "Keep vehicles and drivers in step with Key2." },
   // Fuel & charging
-  { name: "Allstar", cat: "Fuel & charging", desc: "Match fuel card transactions to vehicles and journeys." },
-  { name: "Shell Fleet Hub", cat: "Fuel & charging", desc: "Fuel and EV charging transactions from Shell cards." },
-  { name: "BP Fuel Cards", cat: "Fuel & charging", desc: "Import BP fuel and BP pulse charging activity." },
-  { name: "Pod Point", cat: "Fuel & charging", desc: "Home and depot charging sessions for EVs." },
-  { name: "Zapmap", cat: "Fuel & charging", desc: "Find nearby public chargers for drivers on the road." },
+  { name: "Allstar", domain: "allstarcard.co.uk", cat: "Fuel & charging", desc: "Match fuel card transactions to vehicles and journeys." },
+  { name: "Shell Fleet Hub", domain: "shell.com", cat: "Fuel & charging", desc: "Fuel and EV charging transactions from Shell cards." },
+  { name: "BP Fuel Cards", domain: "bp.com", cat: "Fuel & charging", desc: "Import BP fuel and BP pulse charging activity." },
+  { name: "Pod Point", domain: "pod-point.com", cat: "Fuel & charging", desc: "Home and depot charging sessions for EVs." },
+  { name: "Zapmap", domain: "zap-map.com", cat: "Fuel & charging", desc: "Find nearby public chargers for drivers on the road." },
   // Maintenance & compliance
-  { name: "DVLA Vehicle Enquiry", cat: "Compliance", desc: "Automatic tax and vehicle details lookup by reg.", connected: true },
-  { name: "DVSA MOT History", cat: "Compliance", desc: "MOT due dates and advisories pulled automatically.", connected: true },
-  { name: "DVLA Licence Check", cat: "Compliance", desc: "Regular driver licence checks and endorsement alerts." },
-  { name: "Kwik Fit Fleet", cat: "Maintenance", desc: "Book servicing, tyres and MOTs at Kwik Fit centres." },
-  { name: "Halfords Autocentres", cat: "Maintenance", desc: "Book and track repairs across Halfords garages." },
-  { name: "Fleet Assist", cat: "Maintenance", desc: "Managed maintenance network across the UK." },
+  { name: "DVLA Vehicle Enquiry", domain: "gov.uk", cat: "Compliance", desc: "Automatic tax and vehicle details lookup by reg.", connected: true },
+  { name: "DVSA MOT History", domain: "gov.uk", cat: "Compliance", desc: "MOT due dates and advisories pulled automatically.", connected: true },
+  { name: "DVLA Licence Check", domain: "gov.uk", cat: "Compliance", desc: "Regular driver licence checks and endorsement alerts." },
+  { name: "Kwik Fit Fleet", domain: "kwik-fit.com", cat: "Maintenance", desc: "Book servicing, tyres and MOTs at Kwik Fit centres." },
+  { name: "Halfords Autocentres", domain: "halfords.com", cat: "Maintenance", desc: "Book and track repairs across Halfords garages." },
+  { name: "Fleet Assist", domain: "fleetassist.co.uk", cat: "Maintenance", desc: "Managed maintenance network across the UK." },
   // Business tools
-  { name: "Xero", cat: "Business tools", desc: "Push mileage records for expenses and reimbursement." },
-  { name: "QuickBooks", cat: "Business tools", desc: "Sync business mileage logs with QuickBooks." },
-  { name: "Sage", cat: "Business tools", desc: "Export journey and mileage data to Sage." },
-  { name: "BrightHR", cat: "Business tools", desc: "Keep driver details and holidays in sync." },
-  { name: "Microsoft Teams", cat: "Business tools", desc: "Get alerts and daily summaries in a Teams channel." },
-  { name: "Slack", cat: "Business tools", desc: "Post driving events and maintenance reminders to Slack." },
-  { name: "Google Workspace", cat: "Business tools", desc: "Single sign-on and calendar-linked journeys." },
-  { name: "Zapier", cat: "Business tools", desc: "Connect FloowFleet to 6,000+ other apps." },
+  { name: "Xero", domain: "xero.com", cat: "Business tools", desc: "Push mileage records for expenses and reimbursement." },
+  { name: "QuickBooks", domain: "quickbooks.intuit.com", cat: "Business tools", desc: "Sync business mileage logs with QuickBooks." },
+  { name: "Sage", domain: "sage.com", cat: "Business tools", desc: "Export journey and mileage data to Sage." },
+  { name: "BrightHR", domain: "brighthr.com", cat: "Business tools", desc: "Keep driver details and holidays in sync." },
+  { name: "Microsoft Teams", domain: "microsoft.com", cat: "Business tools", desc: "Get alerts and daily summaries in a Teams channel." },
+  { name: "Google Workspace", domain: "workspace.google.com", cat: "Business tools", desc: "Single sign-on and calendar-linked journeys." },
+  { name: "Zapier", domain: "zapier.com", cat: "Business tools", desc: "Connect FloowFleet to 6,000+ other apps." },
 ];
 
 const CATS = ["All", ...Array.from(new Set(CONNECTORS.map((c) => c.cat)))];
@@ -71,7 +83,7 @@ function Marketplace() {
   const Tile = ({ c, big }: { c: C; big?: boolean }) => (
     <div className={`card-soft flex h-full flex-col p-5 ${big ? "bg-gradient-to-br from-card to-secondary" : ""}`}>
       <div className="flex items-start justify-between gap-3">
-        <span className="grid size-11 place-items-center rounded-xl bg-navy text-sm font-semibold text-navy-foreground">{initials(c.name)}</span>
+        <Logo c={c} />
         {on[c.name] ? <Pill tone="success" dot>Connected</Pill> : <Pill tone="muted">{c.cat}</Pill>}
       </div>
       <p className="mt-4 text-sm font-semibold">{c.name}</p>
