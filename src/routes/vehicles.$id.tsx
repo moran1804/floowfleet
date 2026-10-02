@@ -38,7 +38,7 @@ function VehicleDetail() {
           <h2 className="font-display text-2xl">Vehicle score</h2>
           <span className="text-xs text-muted-foreground">Last 30 days · {vs.journeys} journeys, weighted by miles</span>
         </div>
-        <ScoreBoard s={vs} title={v.reg} compact />
+        <ScoreBoard s={vs} title="Overall score" compact />
       </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-2 lg:col-span-2">
