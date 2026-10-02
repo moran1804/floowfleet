@@ -1,24 +1,100 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, AlertTriangle, Wrench, ShieldAlert } from "lucide-react";
+import { seo } from "@/lib/seo";
+import { Card, CardTitle, PageHeader, Pill, Stat, Avatar } from "@/components/ff";
+import { FleetMap, TONE_HEX } from "@/components/FleetMap";
+import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, vehicleMonth, gbp, compliance, events, NOW, EVENT_LABEL, vehicleById, time } from "@/data/fleet";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => seo("Today", "Your fleet at a glance: where vehicles are, what needs attention and what it's costing."),
+  component: Today,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Today() {
+  const navigate = useNavigate();
+  const moving = vehicles.filter((v) => v.status === "driving").length;
+  const weekMiles = milesFor(journeysSince(7 * DAY));
+  const monthCost = vehicles.reduce((s, v) => s + vehicleMonth(v).total, 0);
+  const avgScore = Math.round(drivers.reduce((s, d) => s + d.score, 0) / drivers.length);
+  const due = compliance().filter((c) => c.days <= 30);
+  const todayEvents = events.filter((e) => e.ts > new Date(NOW).setHours(0, 0, 0, 0));
+
+  const actions = [
+    ...issues.map((i) => ({ key: i.id, icon: AlertTriangle, tone: i.sev === "red" ? "danger" : "warning", title: i.kind, sub: `${vehicleById(i.v).reg} · ${i.action}`, to: "/connections" as const })),
+    ...due.map((c) => ({ key: c.v.id + c.kind, icon: Wrench, tone: c.days <= 14 ? "danger" : "warning", title: `${c.kind} due in ${c.days} days`, sub: `${c.v.reg} · ${c.v.make} ${c.v.model}`, to: "/maintenance" as const })),
+    ...(todayEvents.length ? [{ key: "ev", icon: ShieldAlert, tone: "warning", title: `${todayEvents.length} driving events today`, sub: `Mostly ${driverById(todayEvents[0].d)?.name} · ${EVENT_LABEL[todayEvents[0].type]} at ${time(todayEvents[0].ts)}`, to: "/safety" as const }] : []),
+  ];
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <PageHeader eyebrow="Good morning, Mike" title="Here's your fleet today" sub="Two things need you before lunch. Everything else is running smoothly." />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
+        <Stat label="Miles this week" value={Math.round(weekMiles).toLocaleString("en-GB")} hint="↑ 6% on last week" tone="muted" />
+        <Stat label="Est. cost this month" value={gbp(monthCost)} hint="Fuel, lease, insurance, tax" />
+        <Stat label="Fleet safety score" value={avgScore} hint="↑ 2 points this month" tone="success" />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-2">
+          <CardTitle right={<span className="text-xs text-muted-foreground">{actions.length} items</span>}>To deal with today</CardTitle>
+          <ul className="-mx-2 flex flex-col">
+            {actions.slice(0, 7).map((a) => (
+              <li key={a.key}>
+                <Link to={a.to} className="group flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-secondary">
+                  <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full ${a.tone === "danger" ? "bg-danger/10 text-danger" : "bg-warning/15 text-warning"}`}>
+                    <a.icon className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{a.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{a.sub}</span>
+                  </span>
+                  <ArrowRight className="mt-2 size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="p-2 lg:col-span-3">
+          <div className="flex items-center justify-between px-3 pb-2 pt-2">
+            <h2 className="text-sm font-semibold">Where your vehicles are</h2>
+            <Link to="/map" className="text-xs font-medium text-primary">Open live map →</Link>
+          </div>
+          <FleetMap
+            className="h-[380px]"
+            markers={vehicles.map((v) => ({
+              id: v.id,
+              position: toLatLng(v.x, v.y),
+              label: driverById(v.driver)?.ini,
+              color: TONE_HEX[STATUS[v.status].tone],
+              title: v.reg,
+              onClick: () => navigate({ to: "/vehicles/$id", params: { id: v.id } }),
+            }))}
+          />
+        </Card>
+      </div>
+
+      <Card className="mt-6">
+        <CardTitle right={<Link to="/vehicles" className="text-xs font-medium text-primary">All vehicles →</Link>}>Vehicles</CardTitle>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {vehicles.map((v) => {
+            const d = driverById(v.driver);
+            const st = STATUS[v.status];
+            return (
+              <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="flex items-center gap-3 rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]">
+                <Avatar ini={d.ini} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
+                  <p className="truncate text-xs text-muted-foreground">{v.loc}</p>
+                </div>
+                <Pill tone={st.tone} dot>{v.status === "driving" ? `${v.speed} mph` : st.label}</Pill>
+              </Link>
+            );
+          })}
+        </div>
+      </Card>
+    </>
   );
 }
