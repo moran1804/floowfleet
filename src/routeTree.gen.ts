@@ -10,33 +10,193 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConnectionsRouteImport } from './routes/connections'
+import { Route as CostsRouteImport } from './routes/costs'
+import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as DriversIndexRouteImport } from './routes/drivers.index'
+import { Route as DriversIdRouteImport } from './routes/drivers.$id'
+import { Route as JourneysIndexRouteImport } from './routes/journeys.index'
+import { Route as JourneysIdRouteImport } from './routes/journeys.$id'
+import { Route as VehiclesIndexRouteImport } from './routes/vehicles.index'
+import { Route as VehiclesIdRouteImport } from './routes/vehicles.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectionsRoute = ConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CostsRoute = CostsRouteImport.update({
+  id: '/costs',
+  path: '/costs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaintenanceRoute = MaintenanceRouteImport.update({
+  id: '/maintenance',
+  path: '/maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SafetyRoute = SafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriversIndexRoute = DriversIndexRouteImport.update({
+  id: '/drivers/',
+  path: '/drivers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriversIdRoute = DriversIdRouteImport.update({
+  id: '/drivers/$id',
+  path: '/drivers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JourneysIndexRoute = JourneysIndexRouteImport.update({
+  id: '/journeys/',
+  path: '/journeys/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JourneysIdRoute = JourneysIdRouteImport.update({
+  id: '/journeys/$id',
+  path: '/journeys/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VehiclesIndexRoute = VehiclesIndexRouteImport.update({
+  id: '/vehicles/',
+  path: '/vehicles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VehiclesIdRoute = VehiclesIdRouteImport.update({
+  id: '/vehicles/$id',
+  path: '/vehicles/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/connections': typeof ConnectionsRoute
+  '/costs': typeof CostsRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/map': typeof MapRoute
+  '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
+  '/drivers/$id': typeof DriversIdRoute
+  '/journeys/$id': typeof JourneysIdRoute
+  '/vehicles/$id': typeof VehiclesIdRoute
+  '/drivers/': typeof DriversIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
+  '/vehicles/': typeof VehiclesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/connections': typeof ConnectionsRoute
+  '/costs': typeof CostsRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/map': typeof MapRoute
+  '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
+  '/drivers/$id': typeof DriversIdRoute
+  '/journeys/$id': typeof JourneysIdRoute
+  '/vehicles/$id': typeof VehiclesIdRoute
+  '/drivers': typeof DriversIndexRoute
+  '/journeys': typeof JourneysIndexRoute
+  '/vehicles': typeof VehiclesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/connections': typeof ConnectionsRoute
+  '/costs': typeof CostsRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/map': typeof MapRoute
+  '/reports': typeof ReportsRoute
+  '/safety': typeof SafetyRoute
+  '/drivers/$id': typeof DriversIdRoute
+  '/journeys/$id': typeof JourneysIdRoute
+  '/vehicles/$id': typeof VehiclesIdRoute
+  '/drivers/': typeof DriversIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
+  '/vehicles/': typeof VehiclesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/connections'
+    | '/costs'
+    | '/maintenance'
+    | '/map'
+    | '/reports'
+    | '/safety'
+    | '/drivers/$id'
+    | '/journeys/$id'
+    | '/vehicles/$id'
+    | '/drivers/'
+    | '/journeys/'
+    | '/vehicles/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/connections'
+    | '/costs'
+    | '/maintenance'
+    | '/map'
+    | '/reports'
+    | '/safety'
+    | '/drivers/$id'
+    | '/journeys/$id'
+    | '/vehicles/$id'
+    | '/drivers'
+    | '/journeys'
+    | '/vehicles'
+  id:
+    | '__root__'
+    | '/'
+    | '/connections'
+    | '/costs'
+    | '/maintenance'
+    | '/map'
+    | '/reports'
+    | '/safety'
+    | '/drivers/$id'
+    | '/journeys/$id'
+    | '/vehicles/$id'
+    | '/drivers/'
+    | '/journeys/'
+    | '/vehicles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConnectionsRoute: typeof ConnectionsRoute
+  CostsRoute: typeof CostsRoute
+  MaintenanceRoute: typeof MaintenanceRoute
+  MapRoute: typeof MapRoute
+  ReportsRoute: typeof ReportsRoute
+  SafetyRoute: typeof SafetyRoute
+  DriversIdRoute: typeof DriversIdRoute
+  JourneysIdRoute: typeof JourneysIdRoute
+  VehiclesIdRoute: typeof VehiclesIdRoute
+  DriversIndexRoute: typeof DriversIndexRoute
+  JourneysIndexRoute: typeof JourneysIndexRoute
+  VehiclesIndexRoute: typeof VehiclesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +208,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connections': {
+      id: '/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof ConnectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/costs': {
+      id: '/costs'
+      path: '/costs'
+      fullPath: '/costs'
+      preLoaderRoute: typeof CostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maintenance': {
+      id: '/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/safety': {
+      id: '/safety'
+      path: '/safety'
+      fullPath: '/safety'
+      preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drivers/': {
+      id: '/drivers/'
+      path: '/drivers'
+      fullPath: '/drivers/'
+      preLoaderRoute: typeof DriversIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drivers/$id': {
+      id: '/drivers/$id'
+      path: '/drivers/$id'
+      fullPath: '/drivers/$id'
+      preLoaderRoute: typeof DriversIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journeys/': {
+      id: '/journeys/'
+      path: '/journeys'
+      fullPath: '/journeys/'
+      preLoaderRoute: typeof JourneysIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journeys/$id': {
+      id: '/journeys/$id'
+      path: '/journeys/$id'
+      fullPath: '/journeys/$id'
+      preLoaderRoute: typeof JourneysIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vehicles/': {
+      id: '/vehicles/'
+      path: '/vehicles'
+      fullPath: '/vehicles/'
+      preLoaderRoute: typeof VehiclesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vehicles/$id': {
+      id: '/vehicles/$id'
+      path: '/vehicles/$id'
+      fullPath: '/vehicles/$id'
+      preLoaderRoute: typeof VehiclesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConnectionsRoute: ConnectionsRoute,
+  CostsRoute: CostsRoute,
+  MaintenanceRoute: MaintenanceRoute,
+  MapRoute: MapRoute,
+  ReportsRoute: ReportsRoute,
+  SafetyRoute: SafetyRoute,
+  DriversIdRoute: DriversIdRoute,
+  JourneysIdRoute: JourneysIdRoute,
+  VehiclesIdRoute: VehiclesIdRoute,
+  DriversIndexRoute: DriversIndexRoute,
+  JourneysIndexRoute: JourneysIndexRoute,
+  VehiclesIndexRoute: VehiclesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
