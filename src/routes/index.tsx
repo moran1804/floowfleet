@@ -79,7 +79,7 @@ function Today() {
 
       <Card className="mt-6">
         <CardTitle right={<Link to="/vehicles" className="text-xs font-medium text-primary">All vehicles →</Link>}>Vehicles</CardTitle>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
           {vehicles.map((v) => {
             const d = driverById(v.driver);
             const st = STATUS[v.status];
