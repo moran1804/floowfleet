@@ -3,10 +3,10 @@ import { ArrowRight, AlertTriangle, Wrench, ShieldAlert } from "lucide-react";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader, Pill, Stat, Avatar, Score } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, vehicleMonth, gbp, compliance, events, NOW, EVENT_LABEL, vehicleById, time, journeys, milesFor as milesOf } from "@/data/fleet";
+import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, compliance, events, NOW, EVENT_LABEL, vehicleById, time, journeys, milesFor as milesOf } from "@/data/fleet";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("Today", "Your fleet at a glance: where vehicles are, what needs attention and what it's costing."),
+  head: () => seo("Today", "Your fleet at a glance: where vehicles are, how they're driven and what needs attention."),
   component: Today,
 });
 
@@ -14,7 +14,6 @@ function Today() {
   const navigate = useNavigate();
   const moving = vehicles.filter((v) => v.status === "driving").length;
   const weekMiles = milesFor(journeysSince(7 * DAY));
-  const monthCost = vehicles.reduce((s, v) => s + vehicleMonth(v).total, 0);
   const avgScore = Math.round(drivers.reduce((s, d) => s + d.score, 0) / drivers.length);
   const due = compliance().filter((c) => c.days <= 30);
   const todayEvents = events.filter((e) => e.ts > new Date(NOW).setHours(0, 0, 0, 0));
@@ -32,7 +31,7 @@ function Today() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
         <Stat label="Miles this week" value={Math.round(weekMiles).toLocaleString("en-GB")} hint="↑ 6% on last week" tone="muted" />
-        <Stat label="Est. cost this month" value={gbp(monthCost)} hint="Fuel, lease, insurance, tax" />
+        <Stat label="Journeys this week" value={journeysSince(7 * DAY).length} hint="Across all vehicles" />
         <Stat label="Fleet safety score" value={avgScore} hint="↑ 2 points this month" tone="success" />
       </div>
 
@@ -124,24 +123,24 @@ function FleetScores() {
         <h2 className="font-display text-2xl">Fleet policy score</h2>
         <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span></span>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(260px,1fr)_3fr]">
-        <Card className="flex flex-col items-center justify-center gap-3 py-8">
+      <div className="grid items-stretch gap-4 lg:grid-cols-[280px_1fr]">
+        <Card className="flex h-full flex-col items-center justify-center gap-3 py-8">
           <Score value={overall} size={168} />
           <p className="text-sm font-medium">Overall</p>
           <Pill tone="success">↑ 2 points this month</Pill>
         </Card>
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-rows-[1fr_auto] gap-4">
+          <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
             {subs.map((s) => (
-              <Card key={s.label} className="flex flex-col items-center gap-3 py-6 transition-all hover:-translate-y-0.5">
+              <Card key={s.label} className="flex h-full flex-col items-center justify-center gap-3 px-3 py-6">
                 <Score value={s.value} size={92} />
                 <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{s.label}</p>
               </Card>
             ))}
           </div>
-          <Card className="grid grid-cols-2 gap-x-8 gap-y-3 py-4 md:grid-cols-4">
+          <Card className="grid grid-cols-2 gap-4 py-4 md:grid-cols-4">
             {facts.map((f) => (
-              <div key={f.k}>
+              <div key={f.k} className="text-center">
                 <p className="text-xs text-muted-foreground">{f.k}</p>
                 <p className="tnum mt-1 text-sm font-semibold">{f.v}</p>
               </div>

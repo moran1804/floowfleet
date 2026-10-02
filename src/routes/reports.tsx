@@ -5,13 +5,13 @@ import { seo } from "@/lib/seo";
 import { Card, PageHeader } from "@/components/ff";
 
 export const Route = createFileRoute("/reports")({
-  head: () => seo("Reports", "Simple fleet reports: business mileage, costs, safety and HMRC-ready logs."),
+  head: () => seo("Reports", "Simple fleet reports: business mileage, safety and HMRC-ready logs."),
   component: Reports,
 });
 
 const REPORTS = [
   { t: "Business mileage log", d: "HMRC-ready list of business and personal journeys per driver.", p: "September 2026" },
-  { t: "Monthly cost summary", d: "Fuel, lease, insurance and tax for each vehicle.", p: "September 2026" },
+  { t: "Fuel efficiency", d: "Average mpg and idling time for each vehicle.", p: "Last 30 days" },
   { t: "Driver safety report", d: "Scores, events and coaching notes for every driver.", p: "Last 30 days" },
   { t: "Vehicle utilisation", d: "Hours used, idle time and days off the road.", p: "Last 30 days" },
   { t: "Working hours", d: "First and last journey of the day for each driver.", p: "This week" },

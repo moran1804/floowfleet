@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FloowFleet — Simple telematics for small fleets" },
-      { name: "description", content: "FloowFleet shows where your vans are, how they're driven and what they cost." },
+      { name: "description", content: "FloowFleet shows where your vans are, how they're driven and what needs attention." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
