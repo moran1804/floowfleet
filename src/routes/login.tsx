@@ -117,7 +117,7 @@ function Login() {
             <span><span className="block text-xs text-muted-foreground">Fleet safety score</span><span className="flex items-baseline gap-2"><span className="text-[28px] font-bold tracking-tight">84</span><span className="font-display text-base text-primary">up 2 this month</span></span></span>
           </div>
           <div className="absolute bottom-9 left-10 flex items-center gap-2.5 rounded-full bg-card py-2.5 pl-2.5 pr-4 text-[13px] font-semibold text-foreground shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-700">
-            <span className="grid size-7 place-items-center rounded-full bg-success text-success-foreground"><Navigation className="size-3.5" /></span>YK24 FLE · Driving · 34 mph
+            <span className="grid size-7 place-items-center rounded-full bg-success text-card"><Navigation className="size-3.5" /></span>YK24 FLE · Driving · 34 mph
           </div>
         </div>
         <div className="flex flex-wrap gap-7 text-sm text-navy-foreground/80">
