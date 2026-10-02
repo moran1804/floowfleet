@@ -78,6 +78,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+let unlockedCache = false;
+export function resetUnlockedCache() { unlockedCache = false; }
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -101,7 +104,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   beforeLoad: async ({ location }) => {
     const onLogin = location.pathname === "/login";
-    const { unlocked } = await isUnlocked();
+    // Once unlocked in this tab, skip the check on client navigations; tolerate network blips.
+    let unlocked = typeof window !== "undefined" && unlockedCache;
+    if (!unlocked) {
+      try {
+        unlocked = (await isUnlocked()).unlocked;
+      } catch {
+        try { unlocked = (await isUnlocked()).unlocked; } catch { unlocked = false; }
+      }
+    }
+    if (typeof window !== "undefined") unlockedCache = unlocked;
     if (!unlocked && !onLogin) throw redirect({ to: "/login" });
     if (unlocked && onLogin) throw redirect({ to: "/" });
   },

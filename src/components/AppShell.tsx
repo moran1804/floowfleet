@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { lockSite } from "@/lib/gate.functions";
+import { resetUnlockedCache } from "@/lib/gate-cache";
 import type { ReactNode } from "react";
 import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell, LogOut } from "lucide-react";
 import logo from "@/assets/floow-logo.svg";
@@ -23,7 +24,7 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const lock = useServerFn(lockSite);
   const navigate = useNavigate();
-  const signOut = async () => { await lock(); navigate({ to: "/login", replace: true }); };
+  const signOut = async () => { try { await lock(); } catch { /* still leave */ } resetUnlockedCache(); navigate({ to: "/login", replace: true }); };
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card px-4 py-6 md:flex">
