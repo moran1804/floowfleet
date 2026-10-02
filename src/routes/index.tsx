@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, AlertTriangle, Wrench, ShieldAlert } from "lucide-react";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Avatar, Score } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Avatar, Score, ScoreBoard } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, compliance, events, NOW, EVENT_LABEL, vehicleById, time, journeys, milesFor as milesOf } from "@/data/fleet";
+import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, compliance, events, NOW, EVENT_LABEL, vehicleById, time, fleetScore, vehicleScore } from "@/data/fleet";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Today", "Your fleet at a glance: where vehicles are, how they're driven and what needs attention."),
@@ -14,7 +14,7 @@ function Today() {
   const navigate = useNavigate();
   const moving = vehicles.filter((v) => v.status === "driving").length;
   const weekMiles = milesFor(journeysSince(7 * DAY));
-  const avgScore = Math.round(drivers.reduce((s, d) => s + d.score, 0) / drivers.length);
+  const avgScore = fleetScore().overall;
   const due = compliance().filter((c) => c.days <= 30);
   const todayEvents = events.filter((e) => e.ts > new Date(NOW).setHours(0, 0, 0, 0));
 
@@ -101,52 +101,40 @@ function Today() {
 }
 
 function FleetScores() {
-  const avg = (k: string) => Math.round(drivers.reduce((s, d) => s + d.sub[k], 0) / drivers.length);
-  const overall = Math.round(drivers.reduce((s, d) => s + d.score, 0) / drivers.length);
-  const subs = [
-    { label: "Mobile use", value: avg("distraction") },
-    { label: "Smooth driving", value: Math.round((avg("braking") + avg("accel")) / 2) },
-    { label: "Speed", value: avg("speed") },
-    { label: "Cornering", value: avg("corner") },
-    { label: "Braking", value: avg("braking") },
-  ];
-  const mins = journeys.reduce((s, j) => s + j.dur, 0);
+  const f = fleetScore();
   const facts = [
-    { k: "Scored journeys", v: journeys.length.toLocaleString("en-GB") },
-    { k: "Distance driven", v: `${Math.round(milesOf(journeys)).toLocaleString("en-GB")} miles` },
-    { k: "Time spent driving", v: `${Math.floor(mins / 60)}h ${mins % 60}m` },
-    { k: "Drivers scored", v: String(drivers.length) },
+    { k: "Scored journeys", v: f.journeys.toLocaleString("en-GB") },
+    { k: "Distance driven", v: `${Math.round(f.miles).toLocaleString("en-GB")} miles` },
+    { k: "Time spent driving", v: `${Math.floor(f.minutes / 60)}h ${f.minutes % 60}m` },
+    { k: "Vehicles scored", v: String(vehicles.length) },
   ];
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-end justify-between">
         <h2 className="font-display text-2xl">Fleet policy score</h2>
-        <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span></span>
+        <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span> · weighted by miles across every journey</span>
       </div>
-      <div className="grid items-stretch gap-4 lg:grid-cols-[280px_1fr]">
-        <Card className="flex h-full flex-col items-center justify-center gap-3 py-8">
-          <Score value={overall} size={168} />
-          <p className="text-sm font-medium">Overall</p>
-          <Pill tone="success">↑ 2 points this month</Pill>
-        </Card>
-        <div className="grid grid-rows-[1fr_auto] gap-4">
-          <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
-            {subs.map((s) => (
-              <Card key={s.label} className="flex h-full flex-col items-center justify-center gap-3 px-3 py-6">
-                <Score value={s.value} size={92} />
-                <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{s.label}</p>
-              </Card>
-            ))}
+      <ScoreBoard s={f} note={<Pill tone="success">↑ 2 points this month</Pill>} />
+      <Card className="mt-4 grid grid-cols-2 gap-4 py-4 md:grid-cols-4">
+        {facts.map((x) => (
+          <div key={x.k} className="text-center">
+            <p className="text-xs text-muted-foreground">{x.k}</p>
+            <p className="tnum mt-1 text-sm font-semibold">{x.v}</p>
           </div>
-          <Card className="grid grid-cols-2 gap-4 py-4 md:grid-cols-4">
-            {facts.map((f) => (
-              <div key={f.k} className="text-center">
-                <p className="text-xs text-muted-foreground">{f.k}</p>
-                <p className="tnum mt-1 text-sm font-semibold">{f.v}</p>
-              </div>
-            ))}
-          </Card>
-        </div>
+        ))}
+      </Card>
+      <h3 className="mb-3 mt-8 text-sm font-semibold">Score by vehicle</h3>
+      <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+        {vehicles.map((v) => {
+          const vs = vehicleScore(v.id);
+          return (
+            <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="card-soft flex h-full flex-col items-center justify-center gap-2 px-3 py-5 transition-all hover:-translate-y-0.5">
+              <Score value={vs.overall} size={64} />
+              <p className="text-sm font-medium">{v.reg}</p>
+              <p className="text-xs text-muted-foreground">{vs.journeys} journeys</p>
+            </Link>
+          );
+        })}
       </div>
       <div className="mt-4 flex justify-end">
         <Link to="/journeys" className="inline-flex items-center gap-1 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-navy-foreground transition-colors hover:bg-navy/90">View journeys <ArrowRight className="size-4" /></Link>

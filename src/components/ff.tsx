@@ -114,3 +114,26 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
     </div>
   );
 }
+
+import { SCORE_KEYS, SCORE_LABEL, type ScoreSummary } from "@/data/fleet";
+
+/** Overall ring + five category rings, used on dashboard, vehicle, driver and journey pages. */
+export function ScoreBoard({ s, title = "Overall", note, compact }: { s: ScoreSummary | { overall: number; subs: Record<string, number> }; title?: string; note?: ReactNode; compact?: boolean }) {
+  return (
+    <div className="grid items-stretch gap-4 lg:grid-cols-[240px_1fr]">
+      <Card className="flex h-full flex-col items-center justify-center gap-3 py-6">
+        <Score value={s.overall} size={compact ? 120 : 152} />
+        <p className="text-sm font-medium">{title}</p>
+        {note}
+      </Card>
+      <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+        {SCORE_KEYS.map((k) => (
+          <Card key={k} className="flex h-full flex-col items-center justify-center gap-3 px-3 py-5">
+            <Score value={s.subs[k]} size={compact ? 72 : 88} />
+            <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{SCORE_LABEL[k]}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

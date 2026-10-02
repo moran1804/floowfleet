@@ -1,8 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil } from "@/data/fleet";
+import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, vehicleScore, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil } from "@/data/fleet";
 
 export const Route = createFileRoute("/vehicles/$id")({
   loader: ({ params }) => {
@@ -20,6 +20,7 @@ function VehicleDetail() {
   const d = driverById(v.driver);
   const st = STATUS[v.status];
   const m = vehicleMonth(v);
+  const vs = vehicleScore(v.id);
   const js = journeys.filter((j) => j.v === v.id).slice(0, 8);
   return (
     <>
@@ -31,6 +32,13 @@ function VehicleDetail() {
         <Stat label="Odometer" value={v.odo.toLocaleString("en-GB")} hint="miles" />
         <Stat label={v.fuel === "Electric" ? "Efficiency" : "Average mpg"} value={v.fuel === "Electric" ? `${v.effBase} mi/kWh` : v.effBase} hint={v.effTrend < 0 ? `${v.effTrend}% vs usual — check idling` : "In line with usual"} tone={v.effTrend < -5 ? "danger" : "muted"} />
       </div>
+      <section className="mt-8">
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="font-display text-2xl">Vehicle score</h2>
+          <span className="text-xs text-muted-foreground">Last 30 days · {vs.journeys} journeys, weighted by miles</span>
+        </div>
+        <ScoreBoard s={vs} title={v.reg} compact />
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-2 lg:col-span-2">
           <p className="px-3 pb-2 pt-2 text-sm font-semibold">{v.status === "driving" ? "Live location" : "Last known location"} <span className="font-normal text-muted-foreground">· {v.loc}</span></p>
