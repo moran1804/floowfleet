@@ -15,8 +15,8 @@ function LiveMap() {
   const v = vehicles.find((x) => x.id === sel);
   const today = v ? journeys.filter((j) => j.v === v.id && j.ts > new Date(NOW).setHours(0, 0, 0, 0)) : [];
   return (
-    <div className="-mx-6 -my-8 grid h-[calc(100vh-3.5rem)] md:-mx-10 md:-my-10 lg:grid-cols-[340px_1fr]">
-      <aside className="overflow-y-auto border-r bg-card p-5">
+    <div className="-mx-4 -my-6 flex flex-col overflow-hidden md:-mx-10 md:-my-10 lg:grid lg:h-[calc(100vh-3.5rem)] lg:grid-cols-[340px_1fr]">
+      <aside className="order-2 min-w-0 bg-card p-4 lg:order-none lg:overflow-y-auto lg:border-r lg:p-5">
         <h1 className="font-display text-2xl">Live map</h1>
         <p className="mb-5 text-xs text-muted-foreground">Updated just now · tap a vehicle to focus</p>
         <ul className="flex flex-col gap-1">
@@ -51,7 +51,7 @@ function LiveMap() {
         )}
       </aside>
       <FleetMap
-        className="h-full rounded-none"
+        className="order-1 h-[45vh] min-h-[280px] rounded-none lg:order-none lg:h-full"
         fit={false}
         zoom={11}
         center={v ? toLatLng(v.x, v.y) : undefined}

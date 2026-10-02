@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { seo } from "@/lib/seo";
-import { Card, PageHeader, Pill, Table, Score } from "@/components/ff";
+import { Card, PageHeader, Pill, Table, Score, MobileRow } from "@/components/ff";
 import { journeys, vehicles, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
 
 export const Route = createFileRoute("/journeys/")({
@@ -35,7 +35,7 @@ function Journeys() {
         title={veh ? `Journeys · ${veh.reg}` : "Journeys"}
         sub={`${base.length} journeys · ${Math.round(milesFor(base)).toLocaleString("en-GB")} miles`}
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2 [&>button]:py-2 sm:[&>button]:py-1.5">
         {FILTERS.map((x) => (
           <button key={x} onClick={() => setF(x)} className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${f === x ? "bg-navy text-navy-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}>{x}</button>
         ))}
@@ -43,14 +43,25 @@ function Journeys() {
           aria-label="Filter by vehicle"
           value={veh?.id ?? ""}
           onChange={(e) => navigate({ to: "/journeys", search: e.target.value ? { vehicle: e.target.value } : {} })}
-          className="ml-auto rounded-full border bg-card px-4 py-1.5 text-xs font-medium outline-none focus:border-primary"
+          className="w-full rounded-full border bg-card px-4 py-2 text-sm sm:ml-auto sm:w-auto sm:py-1.5 sm:text-xs font-medium outline-none focus:border-primary"
         >
           <option value="">All vehicles</option>
           {vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg} · {v.make} {v.model}</option>)}
         </select>
       </div>
       <Card>
-        <Table head={["When", "Driver", "Vehicle", "Route", "Distance", "Duration", "Type", "Events", "Score"]}>
+        <Table
+          mobile={list.slice(0, 60).map((j) => (
+            <MobileRow
+              key={j.id}
+              onClick={() => navigate({ to: "/journeys/$id", params: { id: j.id } })}
+              title={`${dayLabel(j.ts)} · ${time(j.ts)}`}
+              sub={`${placeName(j.from)} → ${placeName(j.to)}`}
+              meta={<><span>{driverById(j.d)?.name} · {vehicleById(j.v)?.reg}</span><span className="tnum">{mi(j.dist)} · {j.dur} min</span><Pill tone={j.cls === "Business" ? "primary" : "muted"}>{j.cls}</Pill>{j.events.length > 0 && <Pill tone="warning">{j.events.length} {j.events.length === 1 ? "event" : "events"}</Pill>}</>}
+              right={<Score value={j.score} size={40} />}
+            />
+          ))}
+          head={["When", "Driver", "Vehicle", "Route", "Distance", "Duration", "Type", "Events", "Score"]}>
           {list.slice(0, 60).map((j) => (
             <tr key={j.id} className="cursor-pointer" onClick={() => navigate({ to: "/journeys/$id", params: { id: j.id } })}>
               <td className="font-medium">{dayLabel(j.ts)} · {time(j.ts)}</td>

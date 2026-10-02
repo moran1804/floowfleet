@@ -76,7 +76,29 @@ function Scores() {
       <ScoreBoard s={fleet} />
 
       <Card className="mt-6">
-        <Table head={["Vehicle", "Driver", "Overall", ...SCORE_KEYS.map((k) => SCORE_LABEL[k]), "Journeys", ""]}>
+        <Table
+          mobile={rows.map(({ v, s }) => (
+            <div key={v.id} className="cursor-pointer px-2 py-4" onClick={() => navigate({ to: "/vehicles/$id", params: { id: v.id } })}>
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.make} {v.model}</span></p>
+                  <p className="truncate text-xs text-muted-foreground">{driverById(v.driver)?.name} · <Link to="/journeys" search={{ vehicle: v.id }} onClick={(e) => e.stopPropagation()} className="font-medium text-primary">{s.journeys} journeys →</Link></p>
+                </div>
+                {s.journeys ? <Score value={s.overall} size={48} /> : <span className="text-muted-foreground">—</span>}
+              </div>
+              {s.journeys > 0 && (
+                <div className="mt-3 grid grid-cols-5 gap-1">
+                  {SCORE_KEYS.map((k) => (
+                    <div key={k} className="flex flex-col items-center gap-1">
+                      <Score value={s.subs[k]} size={34} />
+                      <span className="text-center text-[10px] leading-tight text-muted-foreground">{SCORE_LABEL[k]}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          head={["Vehicle", "Driver", "Overall", ...SCORE_KEYS.map((k) => SCORE_LABEL[k]), "Journeys", ""]}>
           {rows.map(({ v, s }) => (
             <tr key={v.id} className="cursor-pointer" onClick={() => navigate({ to: "/vehicles/$id", params: { id: v.id } })}>
               <td><p className="font-medium">{v.reg}</p><p className="text-xs text-muted-foreground">{v.make} {v.model}</p></td>

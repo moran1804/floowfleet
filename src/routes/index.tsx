@@ -28,7 +28,7 @@ function Today() {
     <>
       <PageHeader eyebrow="Good morning, Mike" title="Here's your fleet today" sub="Two things need you before lunch. Everything else is running smoothly." />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
         <Stat label="Miles this week" value={Math.round(weekMiles).toLocaleString("en-GB")} hint="↑ 6% on last week" tone="muted" />
         <Stat label="Journeys this week" value={journeysSince(7 * DAY).length} hint="Across all vehicles" />
@@ -37,7 +37,7 @@ function Today() {
 
       <FleetScores />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <Card className="lg:col-span-2">
           <CardTitle right={<span className="text-xs text-muted-foreground">{actions.length} items</span>}>To deal with today</CardTitle>
           <ul className="-mx-2 flex flex-col">
@@ -58,13 +58,13 @@ function Today() {
           </ul>
         </Card>
 
-        <Card className="p-2 lg:col-span-3">
+        <Card className="overflow-hidden p-2 lg:col-span-3">
           <div className="flex items-center justify-between px-3 pb-2 pt-2">
             <h2 className="text-sm font-semibold">Where your vehicles are</h2>
             <Link to="/map" className="text-xs font-medium text-primary">Open live map →</Link>
           </div>
           <FleetMap
-            className="h-[380px]"
+            className="h-[280px] md:h-[380px]"
             markers={vehicles.map((v) => ({
               id: v.id,
               position: toLatLng(v.x, v.y),
@@ -79,7 +79,7 @@ function Today() {
 
       <Card className="mt-6">
         <CardTitle right={<Link to="/vehicles" className="text-xs font-medium text-primary">All vehicles →</Link>}>Vehicles</CardTitle>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
           {vehicles.map((v) => {
             const d = driverById(v.driver);
             const st = STATUS[v.status];
@@ -89,7 +89,7 @@ function Today() {
                 <div className="flex items-center gap-3">
                   <Avatar ini={d.ini} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
+                    <p className="truncate text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
                     <p className="truncate text-xs text-muted-foreground">{v.loc}</p>
                   </div>
                   <Pill tone={st.tone} dot>{v.status === "driving" ? `${v.speed} mph` : st.label}</Pill>
@@ -117,7 +117,7 @@ function FleetScores() {
   ];
   return (
     <section className="mt-10">
-      <div className="mb-4 flex items-end justify-between">
+      <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <h2 className="font-display text-2xl">Fleet policy score</h2>
         <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span> · weighted by miles across every journey</span>
       </div>

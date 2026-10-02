@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard, MobileRow } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, vehicleScore, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil, VEHICLE_DATA } from "@/data/fleet";
 
@@ -78,7 +78,13 @@ function VehicleDetail() {
       )}
       <Card className="mt-6">
         <CardTitle right={<Link to="/journeys" search={{ vehicle: v.id }} className="text-xs font-medium text-primary">View all {v.reg} journeys →</Link>}>Recent journeys</CardTitle>
-        <Table head={["When", "Route", "Distance", "Type", "Score"]}>
+        <Table
+          mobile={js.map((j) => (
+            <Link key={j.id} to="/journeys/$id" params={{ id: j.id }} className="block">
+              <MobileRow title={`${dayLabel(j.ts)} · ${time(j.ts)}`} sub={`${placeName(j.from)} → ${placeName(j.to)}`} meta={<><span className="tnum">{mi(j.dist)}</span><Pill tone={j.cls === "Business" ? "primary" : "muted"}>{j.cls}</Pill></>} right={<Score value={j.score} size={40} />} />
+            </Link>
+          ))}
+          head={["When", "Route", "Distance", "Type", "Score"]}>
           {js.map((j) => (
             <tr key={j.id}>
               <td><Link to="/journeys/$id" params={{ id: j.id }} className="font-medium hover:text-primary">{dayLabel(j.ts)} · {time(j.ts)}</Link></td>

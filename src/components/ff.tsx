@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ eyebrow, title, sub, right }: { eyebrow?: string; title: string; sub?: string; right?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end md:mb-8 justify-between gap-4">
       <div>
         {eyebrow && <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-primary">{eyebrow}</p>}
-        <h1 className="font-display text-3xl leading-tight text-foreground md:text-4xl">{title}</h1>
+        <h1 className="font-display text-[28px] leading-tight text-foreground md:text-4xl">{title}</h1>
         {sub && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{sub}</p>}
       </div>
       {right}
@@ -98,9 +98,12 @@ export function Btn({ children, variant = "primary", onClick, className }: { chi
   );
 }
 
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+/** Desktop table; pass `mobile` to show a stacked card list on phones instead. */
+export function Table({ head, children, mobile }: { head: string[]; children: ReactNode; mobile?: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <>
+    {mobile && <div className="-mx-2 flex flex-col divide-y md:hidden">{mobile}</div>}
+    <div className={cn("overflow-x-auto", mobile && "hidden md:block")}>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
@@ -112,6 +115,21 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
         <tbody className="[&_td]:whitespace-nowrap [&_td]:border-t [&_td]:px-3 [&_td]:py-3 [&_tr]:transition-colors [&_tr:hover]:bg-secondary/50">{children}</tbody>
       </table>
     </div>
+    </>
+  );
+}
+
+/** One tappable row in a phone list: title/sub on the left, optional meta line, trailing slot on the right. */
+export function MobileRow({ title, sub, meta, right, onClick }: { title: ReactNode; sub?: ReactNode; meta?: ReactNode; right?: ReactNode; onClick?: () => void }) {
+  return (
+    <div role={onClick ? "button" : undefined} onClick={onClick} className={cn("flex items-center gap-3 px-2 py-3", onClick && "cursor-pointer active:bg-secondary/60")}>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium">{title}</div>
+        {sub && <div className="truncate text-xs text-muted-foreground">{sub}</div>}
+        {meta && <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{meta}</div>}
+      </div>
+      {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+    </div>
   );
 }
 
@@ -122,14 +140,14 @@ export function ScoreBoard({ s, title = "Overall", note, compact }: { s: ScoreSu
   return (
     <div className="grid items-stretch gap-4 lg:grid-cols-[240px_1fr]">
       <Card className="flex h-full flex-col items-center justify-center gap-3 py-6">
-        <Score value={s.overall} size={compact ? 120 : 152} />
+        <Score value={s.overall} size={compact ? 112 : 136} />
         <p className="text-sm font-medium">{title}</p>
         {note}
       </Card>
-      <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         {SCORE_KEYS.map((k) => (
-          <Card key={k} className="flex h-full flex-col items-center justify-center gap-3 px-3 py-5">
-            <Score value={s.subs[k]} size={compact ? 72 : 88} />
+          <Card key={k} className="flex h-full flex-col items-center justify-center gap-2 px-3 py-4 sm:gap-3 sm:py-5">
+            <Score value={s.subs[k]} size={compact ? 64 : 76} />
             <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{SCORE_LABEL[k]}</p>
           </Card>
         ))}

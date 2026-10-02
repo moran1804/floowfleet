@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Table, Btn } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Table, Btn, MobileRow } from "@/components/ff";
 import { compliance, dateLong, issues, vehicleById } from "@/data/fleet";
 
 export const Route = createFileRoute("/maintenance")({
@@ -34,7 +34,13 @@ function Maintenance() {
       )}
       <Card className="mt-6">
         <CardTitle>All reminders</CardTitle>
-        <Table head={["Vehicle", "Item", "Due", "Status"]}>
+        <Table
+          mobile={items.map((i) => (
+            <Link key={i.v.id + i.kind} to="/vehicles/$id" params={{ id: i.v.id }} className="block">
+              <MobileRow title={`${i.v.reg} · ${i.kind}`} sub={dateLong(i.date)} right={<Pill tone={i.days <= 30 ? "danger" : i.days <= 60 ? "warning" : "success"}>{i.days <= 60 ? `${i.days} days` : "OK"}</Pill>} />
+            </Link>
+          ))}
+          head={["Vehicle", "Item", "Due", "Status"]}>
           {items.map((i) => (
             <tr key={i.v.id + i.kind}>
               <td><Link to="/vehicles/$id" params={{ id: i.v.id }} className="font-medium hover:text-primary">{i.v.reg}</Link></td>

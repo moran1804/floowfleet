@@ -51,8 +51,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-6 backdrop-blur md:px-10">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-10">
           <div className="flex items-center gap-3 md:hidden">
             <img src={logo} alt="The Floow" className="h-5" />
           </div>
@@ -62,14 +62,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="absolute right-2 top-2 size-2 rounded-full bg-danger" />
           </Link>
         </header>
-        <nav className="flex gap-1 overflow-x-auto border-b px-4 py-2 md:hidden">
+        <nav className="sticky top-14 z-10 flex gap-1 overflow-x-auto border-b bg-background/90 px-4 py-2 backdrop-blur [scrollbar-width:none] md:hidden">
           {NAV.map(({ to, label }) => (
-            <Link key={to} to={to} activeOptions={{ exact: to === "/" }} className="whitespace-nowrap rounded-full px-3 py-1 text-xs text-muted-foreground" activeProps={{ className: "!bg-secondary !text-foreground" }}>
+            <Link key={to} to={to} activeOptions={{ exact: to === "/" }} className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm text-muted-foreground" activeProps={{ className: "!bg-secondary !text-foreground" }}>
               {label}
             </Link>
           ))}
         </nav>
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-6 py-8 animate-in fade-in duration-300 md:px-10 md:py-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 animate-in fade-in duration-300 md:px-10 md:py-10">{children}</main>
       </div>
     </div>
   );
