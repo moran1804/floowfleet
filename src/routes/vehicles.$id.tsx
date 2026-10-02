@@ -21,6 +21,7 @@ function VehicleDetail() {
   const st = STATUS[v.status];
   const m = vehicleMonth(v);
   const vs = vehicleScore(v.id);
+  const vd = VEHICLE_DATA[v.id];
   const js = journeys.filter((j) => j.v === v.id).slice(0, 8);
   return (
     <>
@@ -62,11 +63,11 @@ function VehicleDetail() {
           </dl>
         </Card>
       </div>
-      {VEHICLE_DATA[v.id] && (
+      {vd && (
         <Card className="mt-6">
-          <CardTitle right={<Pill tone="primary" dot>Live from {VEHICLE_DATA[v.id].source}</Pill>}>Vehicle data</CardTitle>
+          <CardTitle right={<Pill tone="primary" dot>Live from {vd.source}</Pill>}>Vehicle data</CardTitle>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {VEHICLE_DATA[v.id].items.map((x) => (
+            {vd.items.map((x) => (
               <div key={x.k} className="rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">{x.k}</p>
                 <p className={`mt-1 text-sm font-semibold ${x.tone === "danger" ? "text-danger" : x.tone === "warning" ? "text-warning" : x.tone === "success" ? "text-success" : ""}`}>{x.v}</p>
