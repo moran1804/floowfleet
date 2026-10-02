@@ -57,7 +57,7 @@ function Journeys() {
               onClick={() => navigate({ to: "/journeys/$id", params: { id: j.id } })}
               title={`${dayLabel(j.ts)} · ${time(j.ts)}`}
               sub={`${placeName(j.from)} → ${placeName(j.to)}`}
-              meta={<><span>{driverById(j.d)?.name} · {vehicleById(j.v)?.reg}</span><span className="tnum">{mi(j.dist)} · {j.dur} min</span><Pill tone={j.cls === "Business" ? "primary" : "muted"}>{j.cls}</Pill>{j.events.length > 0 && <Pill tone="warning">{j.events.length} events</Pill>}</>}
+              meta={<><span>{driverById(j.d)?.name} · {vehicleById(j.v)?.reg}</span><span className="tnum">{mi(j.dist)} · {j.dur} min</span><Pill tone={j.cls === "Business" ? "primary" : "muted"}>{j.cls}</Pill>{j.events.length > 0 && <Pill tone="warning">{j.events.length} {j.events.length === 1 ? "event" : "events"}</Pill>}</>}
               right={<Score value={j.score} size={40} />}
             />
           ))}
