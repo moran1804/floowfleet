@@ -83,14 +83,22 @@ function Today() {
           {vehicles.map((v) => {
             const d = driverById(v.driver);
             const st = STATUS[v.status];
+            const vs = vehicleScore(v.id);
+            const tone = vs.overall >= 80 ? "text-success" : vs.overall >= 65 ? "text-warning" : "text-danger";
             return (
-              <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="flex items-center gap-3 rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]">
-                <Avatar ini={d.ini} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
-                  <p className="truncate text-xs text-muted-foreground">{v.loc}</p>
+              <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="flex flex-col rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]">
+                <div className="flex items-center gap-3">
+                  <Avatar ini={d.ini} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
+                    <p className="truncate text-xs text-muted-foreground">{v.loc}</p>
+                  </div>
+                  <Pill tone={st.tone} dot>{v.status === "driving" ? `${v.speed} mph` : st.label}</Pill>
                 </div>
-                <Pill tone={st.tone} dot>{v.status === "driving" ? `${v.speed} mph` : st.label}</Pill>
+                <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
+                  <span>Score · {vs.journeys} journeys</span>
+                  <span className={`tnum text-sm font-semibold ${tone}`}>{vs.overall}</span>
+                </div>
               </Link>
             );
           })}
@@ -123,19 +131,6 @@ function FleetScores() {
           </div>
         ))}
       </Card>
-      <h3 className="mb-3 mt-8 text-sm font-semibold">Score by vehicle</h3>
-      <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-        {vehicles.map((v) => {
-          const vs = vehicleScore(v.id);
-          return (
-            <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="card-soft flex h-full flex-col items-center justify-center gap-2 px-3 py-5 transition-all hover:-translate-y-0.5">
-              <Score value={vs.overall} size={64} />
-              <p className="text-sm font-medium">{v.reg}</p>
-              <p className="text-xs text-muted-foreground">{vs.journeys} journeys</p>
-            </Link>
-          );
-        })}
-      </div>
       <div className="mt-4 flex justify-end">
         <Link to="/journeys" className="inline-flex items-center gap-1 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-navy-foreground transition-colors hover:bg-navy/90">View journeys <ArrowRight className="size-4" /></Link>
       </div>
