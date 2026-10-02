@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, gbp, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil } from "@/data/fleet";
+import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil } from "@/data/fleet";
 
 export const Route = createFileRoute("/vehicles/$id")({
   loader: ({ params }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/vehicles/$id")({
     if (!v) throw notFound();
     return { reg: v.reg as string, model: `${v.make} ${v.model}` };
   },
-  head: ({ loaderData }) => (loaderData ? seo(loaderData.reg, `Location, journeys, costs and maintenance for ${loaderData.model} ${loaderData.reg}.`) : { meta: [{ title: "Vehicle not found" }] }),
+  head: ({ loaderData }) => (loaderData ? seo(loaderData.reg, `Location, journeys and maintenance for ${loaderData.model} ${loaderData.reg}.`) : { meta: [{ title: "Vehicle not found" }] }),
   component: VehicleDetail,
 });
 
@@ -27,8 +27,8 @@ function VehicleDetail() {
       <PageHeader eyebrow={`${v.make} ${v.model} · ${v.fuel} ${v.type}`} title={v.reg} sub={`Driven by ${d.name} · ${v.odo.toLocaleString("en-GB")} miles on the clock`} right={<Pill tone={st.tone} dot>{st.label}</Pill>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Miles (30 days)" value={Math.round(m.miles).toLocaleString("en-GB")} hint={`${Math.round((m.business / (m.miles || 1)) * 100)}% business`} />
-        <Stat label="Monthly cost" value={gbp(m.total)} hint={`${gbp(m.fuel)} ${v.fuel === "Electric" ? "charging" : "fuel"}`} />
-        <Stat label="Cost per mile" value={gbp(m.perMile, 2)} />
+        <Stat label="Journeys (30 days)" value={m.journeys} />
+        <Stat label="Odometer" value={v.odo.toLocaleString("en-GB")} hint="miles" />
         <Stat label={v.fuel === "Electric" ? "Efficiency" : "Average mpg"} value={v.fuel === "Electric" ? `${v.effBase} mi/kWh` : v.effBase} hint={v.effTrend < 0 ? `${v.effTrend}% vs usual — check idling` : "In line with usual"} tone={v.effTrend < -5 ? "danger" : "muted"} />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
