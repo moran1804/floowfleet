@@ -15,6 +15,7 @@ import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as ScoresRouteImport } from './routes/scores'
 import { Route as DriversIndexRouteImport } from './routes/drivers.index'
 import { Route as DriversIdRouteImport } from './routes/drivers.$id'
 import { Route as JourneysIndexRouteImport } from './routes/journeys.index'
@@ -50,6 +51,11 @@ const ReportsRoute = ReportsRouteImport.update({
 const SafetyRoute = SafetyRouteImport.update({
   id: '/safety',
   path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScoresRoute = ScoresRouteImport.update({
+  id: '/scores',
+  path: '/scores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DriversIndexRoute = DriversIndexRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
+  '/scores': typeof ScoresRoute
   '/drivers/$id': typeof DriversIdRoute
   '/journeys/$id': typeof JourneysIdRoute
   '/vehicles/$id': typeof VehiclesIdRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
+  '/scores': typeof ScoresRoute
   '/drivers/$id': typeof DriversIdRoute
   '/journeys/$id': typeof JourneysIdRoute
   '/vehicles/$id': typeof VehiclesIdRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
+  '/scores': typeof ScoresRoute
   '/drivers/$id': typeof DriversIdRoute
   '/journeys/$id': typeof JourneysIdRoute
   '/vehicles/$id': typeof VehiclesIdRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/reports'
     | '/safety'
+    | '/scores'
     | '/drivers/$id'
     | '/journeys/$id'
     | '/vehicles/$id'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/reports'
     | '/safety'
+    | '/scores'
     | '/drivers/$id'
     | '/journeys/$id'
     | '/vehicles/$id'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/reports'
     | '/safety'
+    | '/scores'
     | '/drivers/$id'
     | '/journeys/$id'
     | '/vehicles/$id'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   ReportsRoute: typeof ReportsRoute
   SafetyRoute: typeof SafetyRoute
+  ScoresRoute: typeof ScoresRoute
   DriversIdRoute: typeof DriversIdRoute
   JourneysIdRoute: typeof JourneysIdRoute
   VehiclesIdRoute: typeof VehiclesIdRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/safety'
       fullPath: '/safety'
       preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scores': {
+      id: '/scores'
+      path: '/scores'
+      fullPath: '/scores'
+      preLoaderRoute: typeof ScoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/drivers/': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   ReportsRoute: ReportsRoute,
   SafetyRoute: SafetyRoute,
+  ScoresRoute: ScoresRoute,
   DriversIdRoute: DriversIdRoute,
   JourneysIdRoute: JourneysIdRoute,
   VehiclesIdRoute: VehiclesIdRoute,
