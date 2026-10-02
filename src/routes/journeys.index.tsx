@@ -1,9 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { X } from "lucide-react";
 import { seo } from "@/lib/seo";
 import { Card, PageHeader, Pill, Table, Score } from "@/components/ff";
-import { journeys, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
+import { journeys, vehicles, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
 
 export const Route = createFileRoute("/journeys/")({
   validateSearch: (s: Record<string, unknown>): { vehicle?: string } => (typeof s['vehicle'] === "string" ? { vehicle: s['vehicle'] } : {}),
@@ -40,11 +39,15 @@ function Journeys() {
         {FILTERS.map((x) => (
           <button key={x} onClick={() => setF(x)} className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${f === x ? "bg-navy text-navy-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}>{x}</button>
         ))}
-        {veh && (
-          <Link to="/journeys" className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-            {veh.reg} <X className="size-3" />
-          </Link>
-        )}
+        <select
+          aria-label="Filter by vehicle"
+          value={veh?.id ?? ""}
+          onChange={(e) => navigate({ to: "/journeys", search: e.target.value ? { vehicle: e.target.value } : {} })}
+          className="ml-auto rounded-full border bg-card px-4 py-1.5 text-xs font-medium outline-none focus:border-primary"
+        >
+          <option value="">All vehicles</option>
+          {vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg} · {v.make} {v.model}</option>)}
+        </select>
       </div>
       <Card>
         <Table head={["When", "Driver", "Vehicle", "Route", "Distance", "Duration", "Type", "Events", "Score"]}>
