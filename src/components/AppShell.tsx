@@ -1,6 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { lockSite } from "@/lib/gate.functions";
 import type { ReactNode } from "react";
-import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell } from "lucide-react";
+import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell, LogOut } from "lucide-react";
 import logo from "@/assets/floow-logo.svg";
 import { issues } from "@/data/fleet";
 
@@ -19,6 +21,9 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const lock = useServerFn(lockSite);
+  const navigate = useNavigate();
+  const signOut = async () => { await lock(); navigate({ to: "/login", replace: true }); };
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card px-4 py-6 md:flex">
@@ -57,10 +62,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img src={logo} alt="The Floow" className="h-5" />
           </div>
           <p className="hidden text-xs text-muted-foreground md:block">Friday 2 October 2026 · 10:42 · 6 vehicles · 7 drivers</p>
+          <div className="flex items-center gap-1">
           <Link to="/connections" className="relative grid size-9 place-items-center rounded-full hover:bg-secondary" aria-label="Alerts">
             <Bell className="size-4" strokeWidth={1.75} />
             <span className="absolute right-2 top-2 size-2 rounded-full bg-danger" />
           </Link>
+          <button onClick={signOut} aria-label="Sign out" title="Sign out" className="grid size-9 place-items-center rounded-full hover:bg-secondary">
+            <LogOut className="size-4" strokeWidth={1.75} />
+          </button>
+          </div>
         </header>
         <nav className="sticky top-14 z-10 flex gap-1 overflow-x-auto border-b bg-background/90 px-4 py-2 backdrop-blur [scrollbar-width:none] md:hidden">
           {NAV.map(({ to, label }) => (
