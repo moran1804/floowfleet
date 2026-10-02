@@ -100,4 +100,58 @@ export function compliance() {
   return items.sort((a, b) => a.days - b.days);
 }
 
+// ---------- Scoring model ----------
+// Every journey gets five category scores; its overall score is their mean.
+// Vehicle, driver and fleet scores are distance-weighted averages of journey scores,
+// so the dashboard number is literally an amalgamation of the journeys underneath it.
+export const SCORE_KEYS = ["distraction", "accel", "speed", "corner", "braking"] as const;
+export type ScoreKey = (typeof SCORE_KEYS)[number];
+export const SCORE_LABEL: Record<ScoreKey, string> = {
+  distraction: "Mobile use",
+  accel: "Smooth driving",
+  speed: "Speed",
+  corner: "Cornering",
+  braking: "Braking",
+};
+const EVENT_KEY: Record<string, ScoreKey> = { phone: "distraction", accel: "accel", speeding: "speed", corner: "corner", braking: "braking" };
+const PENALTY: Record<string, number> = { High: 22, Medium: 14, Low: 7 };
+const jitter = (id: string, k: number) => {
+  let h = k * 131;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (h % 7) - 3;
+};
+for (const j of journeys) {
+  const d = drivers.find((x) => x.id === j.d);
+  const subs = {} as Record<ScoreKey, number>;
+  SCORE_KEYS.forEach((k, i) => {
+    const pen = j.events.filter((e: any) => EVENT_KEY[e.type] === k).reduce((s: number, e: any) => s + PENALTY[e.sev], 0);
+    subs[k] = Math.max(20, Math.min(100, Math.round(d.sub[k] + 5 + jitter(j.id, i) - pen)));
+  });
+  j.subs = subs;
+  j.score = Math.round(SCORE_KEYS.reduce((s, k) => s + subs[k], 0) / SCORE_KEYS.length);
+}
+
+export type ScoreSummary = { overall: number; subs: Record<ScoreKey, number>; journeys: number; miles: number; minutes: number };
+export function aggregate(list: Journey[]): ScoreSummary {
+  const miles = list.reduce((s, j) => s + j.dist, 0) || 1;
+  const w = (f: (j: Journey) => number) => Math.round(list.reduce((s, j) => s + f(j) * j.dist, 0) / miles);
+  const subs = {} as Record<ScoreKey, number>;
+  SCORE_KEYS.forEach((k) => (subs[k] = w((j) => j.subs[k])));
+  return { overall: w((j) => j.score), subs, journeys: list.length, miles, minutes: list.reduce((s, j) => s + j.dur, 0) };
+}
+const window30 = () => journeys.filter((j) => j.ts > NOW - 30 * DAY);
+export const fleetScore = () => aggregate(window30());
+export const vehicleScore = (id: string) => aggregate(window30().filter((j) => j.v === id));
+export const driverScore = (id: string) => aggregate(window30().filter((j) => j.d === id));
+
+// Keep driver cards consistent with their journeys.
+for (const d of drivers) {
+  const a = driverScore(d.id);
+  if (a.journeys) {
+    d.score = a.overall;
+    d.sub = { ...d.sub, ...a.subs };
+    d.series = [...d.series.slice(0, -1), a.overall];
+  }
+}
+
 export const scoreTone = (s: number) => (s >= 85 ? "success" : s >= 70 ? "warning" : "danger");
