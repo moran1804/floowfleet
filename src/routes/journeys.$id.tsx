@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Score } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Score, ScoreBoard } from "@/components/ff";
 import { FleetMap } from "@/components/FleetMap";
 import { journeyById, driverById, vehicleById, toLatLng, placeName, dayLabel, time, mi, EVENT_LABEL } from "@/data/fleet";
 
@@ -42,6 +42,9 @@ function JourneyDetail() {
         <Stat label="Average / max speed" value={`${Math.round(j.avg)} / ${j.max}`} hint="mph" />
         <Card className="flex items-center gap-4"><Score value={j.score} size={60} /><div><p className="text-xs text-muted-foreground">Journey score</p><p className="text-sm font-medium">{j.events.length ? `${j.events.length} events` : "Clean drive"}</p></div></Card>
       </div>
+      <section className="mt-6">
+        <ScoreBoard s={{ overall: j.score, subs: j.subs }} title="Journey score" compact />
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-2 lg:col-span-2">
           <FleetMap
