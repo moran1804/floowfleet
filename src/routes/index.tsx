@@ -130,9 +130,6 @@ function FleetScores() {
           </div>
         ))}
       </Card>
-      <div className="mt-4 flex justify-end">
-        <Link to="/journeys" className="inline-flex items-center gap-1 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-navy-foreground transition-colors hover:bg-navy/90">View journeys <ArrowRight className="size-4" /></Link>
-      </div>
     </section>
   );
 }
