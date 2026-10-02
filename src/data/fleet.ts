@@ -76,15 +76,19 @@ export function vehicleMonth(v: Vehicle) {
 export const gbp = (n: number, dp = 0) =>
   "£" + n.toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 export const mi = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 1 }) + " mi";
-export const time = (ms: number) =>
-  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+export const time = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
 export const dayLabel = (ms: number) => {
   const d = new Date(ms);
   const today = new Date(NOW);
   if (d.toDateString() === today.toDateString()) return "Today";
   const y = new Date(NOW - DAY);
   if (d.toDateString() === y.toDateString()) return "Yesterday";
-  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const W = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${W[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}`;
 };
 export const dateLong = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
