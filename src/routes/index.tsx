@@ -84,7 +84,6 @@ function Today() {
             const d = driverById(v.driver);
             const st = STATUS[v.status];
             const vs = vehicleScore(v.id);
-            const tone = vs.overall >= 80 ? "text-success" : vs.overall >= 65 ? "text-warning" : "text-danger";
             return (
               <Link key={v.id} to="/vehicles/$id" params={{ id: v.id }} className="flex flex-col rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]">
                 <div className="flex items-center gap-3">
@@ -97,7 +96,7 @@ function Today() {
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
                   <span>Score · {vs.journeys} journeys</span>
-                  <span className={`tnum text-sm font-semibold ${tone}`}>{vs.overall}</span>
+                  <Score value={vs.overall} size={36} />
                 </div>
               </Link>
             );
