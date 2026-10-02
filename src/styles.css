@@ -97,3 +97,5 @@
   border: 1px solid var(--border);
 }
 @utility tnum { font-variant-numeric: tabular-nums; }
+
+@keyframes ffgrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

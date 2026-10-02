@@ -4,6 +4,8 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
+  redirect,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +16,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/AppShell";
 import { Toaster } from "../components/ui/sonner";
+import { isUnlocked } from "../lib/gate.functions";
+import { getUnlockedCache, setUnlockedCache } from "../lib/gate-cache";
 
 function NotFoundComponent() {
   return (
@@ -96,6 +100,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" },
     ],
   }),
+  beforeLoad: async ({ location }) => {
+    const onLogin = location.pathname === "/login";
+    // Once unlocked in this tab, skip the check on client navigations; tolerate network blips.
+    let unlocked = typeof window !== "undefined" && getUnlockedCache();
+    if (!unlocked) {
+      try {
+        unlocked = (await isUnlocked()).unlocked;
+      } catch {
+        try { unlocked = (await isUnlocked()).unlocked; } catch { unlocked = false; }
+      }
+    }
+    if (typeof window !== "undefined") setUnlockedCache(unlocked);
+    if (!unlocked && !onLogin) throw redirect({ to: "/login" });
+    if (unlocked && onLogin) throw redirect({ to: "/" });
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -118,13 +137,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const bare = useRouterState({ select: (s) => s.location.pathname === "/login" });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppShell>
-        <Outlet />
-      </AppShell>
+      {bare ? <Outlet /> : (
+        <AppShell>
+          <Outlet />
+        </AppShell>
+      )}
       <Toaster position="bottom-right" />
     </QueryClientProvider>
   );
