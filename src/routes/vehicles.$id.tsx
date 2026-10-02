@@ -63,7 +63,7 @@ function VehicleDetail() {
         </Card>
       </div>
       <Card className="mt-6">
-        <CardTitle right={<Link to="/journeys" className="text-xs font-medium text-primary">All journeys →</Link>}>Recent journeys</CardTitle>
+        <CardTitle right={<Link to="/journeys" search={{ vehicle: v.id }} className="text-xs font-medium text-primary">View all {v.reg} journeys →</Link>}>Recent journeys</CardTitle>
         <Table head={["When", "Route", "Distance", "Type", "Score"]}>
           {js.map((j) => (
             <tr key={j.id}>
