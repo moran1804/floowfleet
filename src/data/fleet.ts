@@ -124,7 +124,7 @@ for (const j of journeys) {
   const d = drivers.find((x) => x.id === j.d);
   const subs = {} as Record<ScoreKey, number>;
   SCORE_KEYS.forEach((k, i) => {
-    const pen = j.events.filter((e: any) => EVENT_KEY[e.type] === k).reduce((s: number, e: any) => s + PENALTY[e.sev], 0);
+    const pen = j.events.filter((e: any) => EVENT_KEY[e.type] === k).reduce((s: number, e: any) => s + (PENALTY[e.sev] ?? 0), 0);
     subs[k] = Math.max(20, Math.min(100, Math.round(d.sub[k] + 5 + jitter(j.id, i) - pen)));
   });
   j.subs = subs;
