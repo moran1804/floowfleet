@@ -59,14 +59,6 @@ const CONNECTORS: C[] = [
   { name: "Kwik Fit Fleet", domain: "kwik-fit.com", cat: "Maintenance", desc: "Book servicing, tyres and MOTs at Kwik Fit centres." },
   { name: "Halfords Autocentres", domain: "halfords.com", cat: "Maintenance", desc: "Book and track repairs across Halfords garages." },
   { name: "Fleet Assist", domain: "fleetassist.co.uk", cat: "Maintenance", desc: "Managed maintenance network across the UK." },
-  // Business tools
-  { name: "Xero", domain: "xero.com", cat: "Business tools", desc: "Push mileage records for expenses and reimbursement." },
-  { name: "QuickBooks", domain: "quickbooks.intuit.com", cat: "Business tools", desc: "Sync business mileage logs with QuickBooks." },
-  { name: "Sage", domain: "sage.com", cat: "Business tools", desc: "Export journey and mileage data to Sage." },
-  { name: "BrightHR", domain: "brighthr.com", cat: "Business tools", desc: "Keep driver details and holidays in sync." },
-  { name: "Microsoft Teams", domain: "microsoft.com", cat: "Business tools", desc: "Get alerts and daily summaries in a Teams channel." },
-  { name: "Google Workspace", domain: "workspace.google.com", cat: "Business tools", desc: "Single sign-on and calendar-linked journeys." },
-  { name: "Zapier", domain: "zapier.com", cat: "Business tools", desc: "Connect FloowFleet to 6,000+ other apps." },
 ];
 
 const CATS = ["All", ...Array.from(new Set(CONNECTORS.map((c) => c.cat)))];
