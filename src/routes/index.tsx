@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, AlertTriangle, Wrench, ShieldAlert } from "lucide-react";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Avatar } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Avatar, Score } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, vehicleMonth, gbp, compliance, events, NOW, EVENT_LABEL, vehicleById, time } from "@/data/fleet";
+import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, vehicleMonth, gbp, compliance, events, NOW, EVENT_LABEL, vehicleById, time, journeys, milesFor as milesOf } from "@/data/fleet";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Today", "Your fleet at a glance: where vehicles are, what needs attention and what it's costing."),
@@ -35,6 +35,8 @@ function Today() {
         <Stat label="Est. cost this month" value={gbp(monthCost)} hint="Fuel, lease, insurance, tax" />
         <Stat label="Fleet safety score" value={avgScore} hint="↑ 2 points this month" tone="success" />
       </div>
+
+      <FleetScores />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
@@ -96,5 +98,60 @@ function Today() {
         </div>
       </Card>
     </>
+  );
+}
+
+function FleetScores() {
+  const avg = (k: string) => Math.round(drivers.reduce((s, d) => s + d.sub[k], 0) / drivers.length);
+  const overall = Math.round(drivers.reduce((s, d) => s + d.score, 0) / drivers.length);
+  const subs = [
+    { label: "Mobile use", value: avg("distraction") },
+    { label: "Smooth driving", value: Math.round((avg("braking") + avg("accel")) / 2) },
+    { label: "Speed", value: avg("speed") },
+    { label: "Cornering", value: avg("corner") },
+    { label: "Braking", value: avg("braking") },
+  ];
+  const mins = journeys.reduce((s, j) => s + j.dur, 0);
+  const facts = [
+    { k: "Scored journeys", v: journeys.length.toLocaleString("en-GB") },
+    { k: "Distance driven", v: `${Math.round(milesOf(journeys)).toLocaleString("en-GB")} miles` },
+    { k: "Time spent driving", v: `${Math.floor(mins / 60)}h ${mins % 60}m` },
+    { k: "Drivers scored", v: String(drivers.length) },
+  ];
+  return (
+    <section className="mt-10">
+      <div className="mb-4 flex items-end justify-between">
+        <h2 className="font-display text-2xl">Fleet policy score</h2>
+        <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span></span>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(260px,1fr)_3fr]">
+        <Card className="flex flex-col items-center justify-center gap-3 py-8">
+          <Score value={overall} size={168} />
+          <p className="text-sm font-medium">Overall</p>
+          <Pill tone="success">↑ 2 points this month</Pill>
+        </Card>
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+            {subs.map((s) => (
+              <Card key={s.label} className="flex flex-col items-center gap-3 py-6 transition-all hover:-translate-y-0.5">
+                <Score value={s.value} size={92} />
+                <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{s.label}</p>
+              </Card>
+            ))}
+          </div>
+          <Card className="grid grid-cols-2 gap-x-8 gap-y-3 py-4 md:grid-cols-4">
+            {facts.map((f) => (
+              <div key={f.k}>
+                <p className="text-xs text-muted-foreground">{f.k}</p>
+                <p className="tnum mt-1 text-sm font-semibold">{f.v}</p>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+      <div className="mt-4 flex justify-end">
+        <Link to="/journeys" className="inline-flex items-center gap-1 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-navy-foreground transition-colors hover:bg-navy/90">View journeys <ArrowRight className="size-4" /></Link>
+      </div>
+    </section>
   );
 }
