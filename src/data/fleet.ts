@@ -21,14 +21,14 @@ export const journeys: Journey[] = FF.journeys;
 export const events: FleetEvent[] = FF.events;
 export const issues: any[] = FF.issues;
 export const resolvedHistory: any[] = FF.resolvedHistory;
-export const SRC: Record<string, string> = FF.SRC;
+export const SRC: any = FF.SRC;
 
 export const vehicleById = (id: string) => vehicles.find((v) => v.id === id);
 export const driverById = (id: string | null) => drivers.find((d) => d.id === id);
 export const journeyById = (id: string) => journeys.find((j) => j.id === id);
 export const placeName = (k: string) => places[k]?.n ?? k;
 
-export const STATUS: Record<string, { label: string; tone: "success" | "primary" | "muted" | "warning" | "danger" }> = {
+export const STATUS: any = {
   driving: { label: "Driving", tone: "success" },
   customer: { label: "At customer", tone: "primary" },
   office: { label: "At office", tone: "muted" },
@@ -36,7 +36,7 @@ export const STATUS: Record<string, { label: string; tone: "success" | "primary"
   attention: { label: "Needs attention", tone: "danger" },
 };
 
-export const EVENT_LABEL: Record<string, string> = {
+export const EVENT_LABEL: any = {
   braking: "Harsh braking",
   speeding: "Speeding",
   accel: "Harsh acceleration",
@@ -51,7 +51,7 @@ export function fuelCost(v: Vehicle, miles: number) {
   if (v.fuel === "Electric") return (miles / v.effBase) * KWH_PRICE;
   return (miles / v.effBase) * 4.546 * DIESEL_PER_LITRE;
 }
-export const FIXED_MONTHLY: Record<string, { lease: number; insurance: number; tax: number; maintenance: number }> = {
+export const FIXED_MONTHLY: any = {
   v1: { lease: 389, insurance: 96, tax: 27, maintenance: 48 },
   v2: { lease: 412, insurance: 96, tax: 27, maintenance: 52 },
   v3: { lease: 279, insurance: 96, tax: 27, maintenance: 40 },

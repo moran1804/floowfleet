@@ -46,13 +46,13 @@ const MAP_STYLE = [
 export type MapMarker = {
   id: string;
   position: LatLng;
-  label?: string;
-  color?: string;
-  size?: "sm" | "md" | "lg";
-  title?: string;
-  onClick?: () => void;
+  label?: string | undefined;
+  color?: string | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  title?: string | undefined;
+  onClick?: (() => void) | undefined;
 };
-export type MapLine = { id: string; path: LatLng[]; color?: string; weight?: number };
+export type MapLine = { id: string; path: LatLng[]; color?: string | undefined; weight?: number | undefined };
 
 function pinSvg(color: string, label: string, size: number) {
   const r = size / 2;
@@ -71,7 +71,7 @@ export function FleetMap({
   markers?: MapMarker[];
   lines?: MapLine[];
   className?: string;
-  center?: LatLng;
+  center?: LatLng | undefined;
   zoom?: number;
   fit?: boolean;
 }) {
@@ -133,7 +133,7 @@ export function FleetMap({
     }
     if (fit && (markers.length + lines.length) > 0) {
       if (markers.length === 1 && lines.length === 0) {
-        map.current.setCenter(markers[0].position);
+        map.current.setCenter(markers[0]!.position);
         map.current.setZoom(14);
       } else map.current.fitBounds(bounds, 48);
     }

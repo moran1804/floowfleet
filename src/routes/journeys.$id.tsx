@@ -20,7 +20,7 @@ function JourneyDetail() {
   const d = driverById(j.d);
   const v = vehicleById(j.v);
   const [cls, setCls] = useState<string>(j.cls);
-  const path = j.pts.map(([x, y]: number[]) => toLatLng(x, y));
+  const path = j.pts.map(([x, y]: [number, number]) => toLatLng(x, y));
   return (
     <>
       <Link to="/journeys" className="mb-4 inline-block text-xs text-muted-foreground hover:text-foreground">← Journeys</Link>
@@ -48,8 +48,8 @@ function JourneyDetail() {
             className="h-[460px]"
             lines={[{ id: j.id, path, color: "#0F4DAE", weight: 5 }]}
             markers={[
-              { id: "s", position: path[0], label: "A", color: "#0B2141" },
-              { id: "e", position: path[path.length - 1], label: "B", color: "#1F9D74" },
+              { id: "s", position: path[0]!, label: "A", color: "#0B2141" },
+              { id: "e", position: path[path.length - 1]!, label: "B", color: "#1F9D74" },
               ...j.events.map((e: any) => ({ id: e.id, position: toLatLng(e.x, e.y), label: "!", color: e.type === "speeding" ? "#E59A0B" : "#F05A50", size: "sm" as const, title: EVENT_LABEL[e.type] })),
             ]}
           />

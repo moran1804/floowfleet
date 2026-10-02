@@ -55,7 +55,7 @@ function LiveMap() {
         fit={false}
         zoom={11}
         center={v ? toLatLng(v.x, v.y) : undefined}
-        lines={today.map((j) => ({ id: j.id, path: j.pts.map(([x, y]: number[]) => toLatLng(x, y)), color: "#0F4DAE", weight: 3 }))}
+        lines={today.map((j) => ({ id: j.id, path: j.pts.map(([x, y]: [number, number]) => toLatLng(x, y)), color: "#0F4DAE", weight: 3 }))}
         markers={vehicles.map((x) => ({
           id: x.id,
           position: toLatLng(x.x, x.y),
