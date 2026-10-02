@@ -64,13 +64,13 @@ export function Pill({ tone = "muted", children, dot }: { tone?: Tone; children:
 
 export function Score({ value, size = 44 }: { value: number; size?: number }) {
   const tone = value >= 85 ? "var(--success)" : value >= 70 ? "var(--warning)" : "var(--danger)";
-  const r = size / 2 - 4;
+  const r = size / 2 - Math.max(4, size * 0.06);
   const c = 2 * Math.PI * r;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth="4" />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} />
+      <svg width={size} height={size} className="-rotate-90" style={{ overflow: "visible" }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={Math.max(4, size * 0.09)} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth={Math.max(4, size * 0.09)} strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} />
       </svg>
       <span className="tnum absolute inset-0 grid place-items-center text-xs font-semibold" style={{ fontSize: size * 0.3 }}>
         {value}
