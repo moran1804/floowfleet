@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Demo fleet data lives in `src/data/fleet-raw.ts` (ported design data) and is accessed only via `src/data/fleet.ts`, which converts schematic x/y to Leeds lat/lng — keeps one source of truth.
+- All maps use the shared `src/components/FleetMap.tsx` (Google Maps JS via connector browser key, no Places) — consistent styling and single loader.
