@@ -159,3 +159,44 @@ for (const d of drivers) {
 }
 
 export const scoreTone = (s: number) => (s >= 85 ? "success" : s >= 70 ? "warning" : "danger");
+
+// Extra signals available from richer data sources (Geotab, Smartcar, OEM APIs).
+export type VehicleData = { source: string; items: { k: string; v: string; tone?: "danger" | "warning" | "success" }[] };
+export const VEHICLE_DATA: Record<string, VehicleData> = {
+  v1: {
+    source: "Geotab",
+    items: [
+      { k: "Fuel level", v: "62% · approx. 310 mi" },
+      { k: "Engine hours", v: "1,284 h" },
+      { k: "Battery voltage", v: "12.6 V", tone: "success" },
+      { k: "Coolant temp", v: "88 °C" },
+      { k: "Fault codes", v: "None active", tone: "success" },
+      { k: "Seatbelt", v: "Fastened" },
+      { k: "Idling today", v: "18 min" },
+      { k: "Harsh events (7 days)", v: "3" },
+    ],
+  },
+  v4: {
+    source: "Smartcar",
+    items: [
+      { k: "Fuel level", v: "24% · approx. 120 mi", tone: "warning" },
+      { k: "Odometer (from car)", v: "62,310 mi" },
+      { k: "Tyre pressures", v: "FL 36 · FR 36 · RL 41 · RR 33 psi", tone: "warning" },
+      { k: "Oil life", v: "18% remaining", tone: "warning" },
+      { k: "Engine light", v: "Off", tone: "success" },
+      { k: "Doors", v: "Locked" },
+    ],
+  },
+  v6: {
+    source: "Tesla Fleet API",
+    items: [
+      { k: "Battery", v: "78% · 214 mi range", tone: "success" },
+      { k: "Charging", v: "Not plugged in" },
+      { k: "Battery health", v: "96%" },
+      { k: "Tyre pressures", v: "All 42 psi", tone: "success" },
+      { k: "Software", v: "2026.32.4 · up to date" },
+      { k: "Cabin temp", v: "19 °C" },
+      { k: "Doors", v: "Locked · Sentry on" },
+    ],
+  },
+};
