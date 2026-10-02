@@ -32,7 +32,7 @@ const CUST = ['Customer site','Domestic rewire','Consumer unit upgrade','EV char
 const vehicles = [
  {id:'v1',make:'Ford',model:'Transit Custom',type:'Van',fuel:'Diesel',reg:'YK24 FLE',driver:'d1',status:'driving',loc:'A64 York Road, Seacroft',x:688,y:288,speed:34,jStart:'10:18',since:null,odo:18420,effBase:33.8,effTrend:-11,
   mot:'2027-03-14',tax:'2027-03-01',ins:'2027-01-31',service:'2026-11-20',serviceMiles:21000,
-  conn:{method:'obd',id:'OBD-7741-2209',activated:'2024-04-08',last:'Just now',battery:null,perms:null,ble:null,compat:null},idleH:1.4},
+  conn:{method:'geotab',id:'Geotab GO9 · G9-B21C-7741',activated:'2024-04-08',last:'Just now',battery:null,perms:null,ble:null,compat:null},idleH:1.4},
  {id:'v2',make:'Volkswagen',model:'Transporter',type:'Van',fuel:'Diesel',reg:'YK23 NFS',driver:'d2',status:'customer',loc:'Customer site, Street Lane, Roundhay',x:605,y:212,speed:0,jStart:'08:12',since:'08:24',dwell:'2 hr 18 min',odo:31260,effBase:36.1,effTrend:2,
   mot:'2027-09-08',tax:'2027-09-01',ins:'2027-01-31',service:'2026-12-04',serviceMiles:36000,
   conn:{method:'app',id:'BLE-TAG-3F9A · Sarah’s iPhone 15',activated:'2025-02-17',last:'2 min ago',battery:'BLE tag 64%',perms:'Location disabled',ble:'Paired',compat:null},idleH:0.6},
@@ -41,7 +41,7 @@ const vehicles = [
   conn:{method:'tag',id:'WT-0452-118C',activated:'2025-06-03',last:'6 min ago',battery:'12% (low)',perms:null,ble:null,compat:null},idleH:0.1},
  {id:'v4',make:'Vauxhall',model:'Vivaro',type:'Van',fuel:'Diesel',reg:'YK21 VOL',driver:'d4',status:'driving',loc:'A653 Dewsbury Road, Beeston',x:462,y:428,speed:41,jStart:'10:24',since:null,odo:62310,effBase:31.2,effTrend:-4,
   mot:'2027-04-18',tax:'2027-04-01',ins:'2027-01-31',service:'2026-12-18',serviceMiles:66000,
-  conn:{method:'fitted',id:'FD-2290-6610',activated:'2024-09-12',last:'Just now',battery:'Vehicle powered',perms:null,ble:null,compat:null},idleH:1.2},
+  conn:{method:'smartcar',id:'Smartcar · Vauxhall Connect · VIN …6610',activated:'2025-08-21',last:'1 min ago',battery:'Vehicle powered',perms:null,ble:null,compat:null},idleH:1.2},
  {id:'v5',make:'Mercedes Benz',model:'Sprinter',type:'Van',fuel:'Diesel',reg:'YK20 MBE',driver:'d5',status:'attention',loc:'Customer site, Pudsey',x:292,y:335,speed:0,jStart:'—',since:'Thu 1 Oct, 08:16',dwell:'26 hr',odo:84180,effBase:28.4,effTrend:-2,
   mot:'2027-02-11',tax:'2027-02-01',ins:'2027-01-31',service:'2026-10-21',serviceMiles:84500,
   conn:{method:'fitted',id:'FD-2290-4471',activated:'2024-09-12',last:'26 hours ago',battery:'No signal',perms:null,ble:null,compat:null},idleH:0.9},
@@ -93,7 +93,7 @@ const plan=[
  {d:'d6',v:'v6',days:'wk',n:[1,2],area:['centre','headingley','wetherby','alwoodley'],start:8.4,skip:.35},
  {d:'d7',v:'v2',days:'sat',n:[2,2],area:['hunslet','centre','rothwell'],start:9.0},
 ];
-const SRC={obd:'OBD Device',fitted:'Fitted Device',tag:'Windscreen TAG',app:'Smartphone App and BLE Tag',cvd:'Connected Vehicle Data'};
+const SRC={obd:'OBD Device',fitted:'Fitted Device',tag:'Windscreen TAG',app:'Smartphone App and BLE Tag',cvd:'Connected Vehicle Data',geotab:'Geotab',smartcar:'Smartcar'};
 const vmap={};vehicles.forEach(v=>vmap[v.id]=v);
 let journeys=[];
 for(let d=29;d>=0;d--){
