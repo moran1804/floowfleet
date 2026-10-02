@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectionsRouteImport } from './routes/connections'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as ScoresRouteImport } from './routes/scores'
@@ -41,6 +42,11 @@ const MaintenanceRoute = MaintenanceRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceRoute = MarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/connections': typeof ConnectionsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
+  '/marketplace': typeof MarketplaceRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
   '/scores': typeof ScoresRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/connections': typeof ConnectionsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
+  '/marketplace': typeof MarketplaceRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
   '/scores': typeof ScoresRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/connections': typeof ConnectionsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
+  '/marketplace': typeof MarketplaceRoute
   '/reports': typeof ReportsRoute
   '/safety': typeof SafetyRoute
   '/scores': typeof ScoresRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/connections'
     | '/maintenance'
     | '/map'
+    | '/marketplace'
     | '/reports'
     | '/safety'
     | '/scores'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/connections'
     | '/maintenance'
     | '/map'
+    | '/marketplace'
     | '/reports'
     | '/safety'
     | '/scores'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/connections'
     | '/maintenance'
     | '/map'
+    | '/marketplace'
     | '/reports'
     | '/safety'
     | '/scores'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   ConnectionsRoute: typeof ConnectionsRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MapRoute: typeof MapRoute
+  MarketplaceRoute: typeof MarketplaceRoute
   ReportsRoute: typeof ReportsRoute
   SafetyRoute: typeof SafetyRoute
   ScoresRoute: typeof ScoresRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace': {
+      id: '/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof MarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectionsRoute: ConnectionsRoute,
   MaintenanceRoute: MaintenanceRoute,
   MapRoute: MapRoute,
+  MarketplaceRoute: MarketplaceRoute,
   ReportsRoute: ReportsRoute,
   SafetyRoute: SafetyRoute,
   ScoresRoute: ScoresRoute,
