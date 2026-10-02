@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { Card, PageHeader, Pill, Table, Btn, Score } from "@/components/ff";
+import { Card, PageHeader, Pill, Table, Btn, Score, MobileRow } from "@/components/ff";
 import { vehicles, driverById, STATUS, SRC, vehicleMonth, mi, vehicleScore } from "@/data/fleet";
 
 export const Route = createFileRoute("/vehicles/")({
@@ -14,7 +14,22 @@ function Vehicles() {
     <>
       <PageHeader eyebrow="Fleet" title="Vehicles" sub="6 of 8 vehicle slots in use on your plan." right={<Btn onClick={() => navigate({ to: "/connections" })}>Add vehicle</Btn>} />
       <Card>
-        <Table head={["Vehicle", "Score", "Driver", "Status", "30-day miles", "Journeys", "Connection", ""]}>
+        <Table
+          mobile={vehicles.map((v) => {
+            const m = vehicleMonth(v);
+            const st = STATUS[v.status];
+            return (
+              <MobileRow
+                key={v.id}
+                onClick={() => navigate({ to: "/vehicles/$id", params: { id: v.id } })}
+                title={<>{v.reg} <span className="font-normal text-muted-foreground">· {v.make} {v.model}</span></>}
+                sub={`${driverById(v.driver)?.name} · ${SRC[v.conn.method]}`}
+                meta={<><Pill tone={st.tone} dot>{st.label}</Pill><span className="tnum">{mi(Math.round(m.miles))}</span><Link to="/journeys" search={{ vehicle: v.id }} onClick={(e) => e.stopPropagation()} className="font-medium text-primary">{m.journeys} journeys →</Link></>}
+                right={<Score value={vehicleScore(v.id).overall} size={44} />}
+              />
+            );
+          })}
+          head={["Vehicle", "Score", "Driver", "Status", "30-day miles", "Journeys", "Connection", ""]}>
           {vehicles.map((v) => {
             const m = vehicleMonth(v);
             const st = STATUS[v.status];

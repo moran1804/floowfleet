@@ -44,7 +44,18 @@ function Safety() {
       </div>
       <Card className="mt-6">
         <CardTitle>Recent events</CardTitle>
-        <Table head={["When", "Event", "Driver", "Vehicle", "Road", "Speed", "Severity"]}>
+        <Table
+          mobile={month.slice(0, 15).map((e) => (
+            <Link key={e.id} to="/journeys/$id" params={{ id: e.j }} className="block">
+              <MobileRow
+                title={EVENT_LABEL[e.type]}
+                sub={`${dayLabel(e.ts)} · ${time(e.ts)} · ${driverById(e.d)?.name} · ${vehicleById(e.v)?.reg}`}
+                meta={<><span>{e.road}</span><span className="tnum">{e.speed} / {e.limit} mph</span></>}
+                right={<Pill tone={e.sev === "High" ? "danger" : e.sev === "Medium" ? "warning" : "muted"}>{e.sev}</Pill>}
+              />
+            </Link>
+          ))}
+          head={["When", "Event", "Driver", "Vehicle", "Road", "Speed", "Severity"]}>
           {month.slice(0, 15).map((e) => (
             <tr key={e.id}>
               <td><Link to="/journeys/$id" params={{ id: e.j }} className="font-medium hover:text-primary">{dayLabel(e.ts)} · {time(e.ts)}</Link></td>
