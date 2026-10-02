@@ -135,7 +135,7 @@ function FleetScores() {
             {subs.map((s) => (
               <Card key={s.label} className="flex flex-col items-center gap-3 py-6 transition-all hover:-translate-y-0.5">
                 <Score value={s.value} size={92} />
-                <p className="text-sm text-muted-foreground">{s.label}</p>
+                <p className="whitespace-nowrap text-center text-sm text-muted-foreground">{s.label}</p>
               </Card>
             ))}
           </div>
