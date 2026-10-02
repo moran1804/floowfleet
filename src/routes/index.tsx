@@ -58,7 +58,7 @@ function Today() {
           </ul>
         </Card>
 
-        <Card className="p-2 lg:col-span-3">
+        <Card className="overflow-hidden p-2 lg:col-span-3">
           <div className="flex items-center justify-between px-3 pb-2 pt-2">
             <h2 className="text-sm font-semibold">Where your vehicles are</h2>
             <Link to="/map" className="text-xs font-medium text-primary">Open live map →</Link>
