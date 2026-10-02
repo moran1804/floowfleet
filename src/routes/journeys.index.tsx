@@ -6,7 +6,7 @@ import { Card, PageHeader, Pill, Table, Score } from "@/components/ff";
 import { journeys, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
 
 export const Route = createFileRoute("/journeys/")({
-  validateSearch: (s: Record<string, unknown>): { vehicle?: string } => (typeof s.vehicle === "string" ? { vehicle: s.vehicle } : {}),
+  validateSearch: (s: Record<string, unknown>): { vehicle?: string } => (typeof s['vehicle'] === "string" ? { vehicle: s['vehicle'] } : {}),
   head: () => seo("Journeys", "Every trip your vehicles have made, with distance, driving score and business or personal classification."),
   component: Journeys,
 });
