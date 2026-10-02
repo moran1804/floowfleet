@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectionsRouteImport } from './routes/connections'
-import { Route as CostsRouteImport } from './routes/costs'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -31,11 +30,6 @@ const IndexRoute = IndexRouteImport.update({
 const ConnectionsRoute = ConnectionsRouteImport.update({
   id: '/connections',
   path: '/connections',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CostsRoute = CostsRouteImport.update({
-  id: '/costs',
-  path: '/costs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MaintenanceRoute = MaintenanceRouteImport.update({
@@ -92,7 +86,6 @@ const VehiclesIdRoute = VehiclesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connections': typeof ConnectionsRoute
-  '/costs': typeof CostsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
@@ -107,7 +100,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connections': typeof ConnectionsRoute
-  '/costs': typeof CostsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
@@ -123,7 +115,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/connections': typeof ConnectionsRoute
-  '/costs': typeof CostsRoute
   '/maintenance': typeof MaintenanceRoute
   '/map': typeof MapRoute
   '/reports': typeof ReportsRoute
@@ -140,7 +131,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/connections'
-    | '/costs'
     | '/maintenance'
     | '/map'
     | '/reports'
@@ -155,7 +145,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/connections'
-    | '/costs'
     | '/maintenance'
     | '/map'
     | '/reports'
@@ -170,7 +159,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/connections'
-    | '/costs'
     | '/maintenance'
     | '/map'
     | '/reports'
@@ -186,7 +174,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConnectionsRoute: typeof ConnectionsRoute
-  CostsRoute: typeof CostsRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MapRoute: typeof MapRoute
   ReportsRoute: typeof ReportsRoute
@@ -213,13 +200,6 @@ declare module '@tanstack/react-router' {
       path: '/connections'
       fullPath: '/connections'
       preLoaderRoute: typeof ConnectionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/costs': {
-      id: '/costs'
-      path: '/costs'
-      fullPath: '/costs'
-      preLoaderRoute: typeof CostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maintenance': {
@@ -298,7 +278,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConnectionsRoute: ConnectionsRoute,
-  CostsRoute: CostsRoute,
   MaintenanceRoute: MaintenanceRoute,
   MapRoute: MapRoute,
   ReportsRoute: ReportsRoute,
