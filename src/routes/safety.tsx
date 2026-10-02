@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Table } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Table, MobileRow } from "@/components/ff";
 import { FleetMap } from "@/components/FleetMap";
 import { events, drivers, driverById, vehicleById, EVENT_LABEL, toLatLng, dayLabel, time, NOW, DAY } from "@/data/fleet";
 

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Table, Btn } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Table, Btn, MobileRow } from "@/components/ff";
 import { compliance, dateLong, issues, vehicleById } from "@/data/fleet";
 
 export const Route = createFileRoute("/maintenance")({

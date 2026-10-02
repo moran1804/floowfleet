@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard } from "@/components/ff";
+import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard, MobileRow } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, vehicleScore, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil, VEHICLE_DATA } from "@/data/fleet";
 
