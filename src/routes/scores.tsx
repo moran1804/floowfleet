@@ -1,26 +1,34 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
 import { Card, PageHeader, Table, Score, ScoreBoard } from "@/components/ff";
-import { vehicles, driverById, journeysSince, aggregate, DAY, SCORE_KEYS, SCORE_LABEL } from "@/data/fleet";
+import { format, parseISO, startOfDay, endOfDay, subDays, isSameDay } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { vehicles, driverById, journeys, aggregate, NOW, SCORE_KEYS, SCORE_LABEL } from "@/data/fleet";
 
-const RANGES = [
-  { k: "7", label: "Last 7 days", days: 7 },
-  { k: "14", label: "Last 14 days", days: 14 },
-  { k: "30", label: "Last 30 days", days: 30 },
-  { k: "90", label: "Last 90 days", days: 90 },
-] as const;
+const PRESETS = [7, 14, 30, 90];
+const iso = (d: Date) => format(d, "yyyy-MM-dd");
 
 export const Route = createFileRoute("/scores")({
-  validateSearch: (s: Record<string, unknown>): { range?: string } => (typeof s["range"] === "string" ? { range: s["range"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { from?: string; to?: string } => ({
+    ...(typeof s["from"] === "string" ? { from: s["from"] } : {}),
+    ...(typeof s["to"] === "string" ? { to: s["to"] } : {}),
+  }),
   head: () => seo("Scores", "Fleet driving score with an overall rating and per-vehicle breakdown by category, over any date range."),
   component: Scores,
 });
 
 function Scores() {
   const navigate = useNavigate({ from: "/scores" });
-  const { range } = Route.useSearch();
-  const r = RANGES.find((x) => x.k === range) ?? RANGES[2];
-  const list = journeysSince(r.days * DAY);
+  const search = Route.useSearch();
+  const today = new Date(NOW);
+  const parse = (v: string | undefined, d: Date) => { const x = v ? parseISO(v) : d; return isNaN(x.getTime()) ? d : x; };
+  const from = startOfDay(parse(search.from, subDays(today, 29)));
+  const to = endOfDay(parse(search.to, today));
+  const list = journeys.filter((j) => j.ts >= from.getTime() && j.ts <= to.getTime());
+  const setRange = (f: Date, t: Date) => navigate({ search: { from: iso(f), to: iso(t) } });
+  const activePreset = isSameDay(to, today) ? PRESETS.find((n) => isSameDay(from, subDays(today, n - 1))) : undefined;
   const fleet = aggregate(list);
   const rows = vehicles
     .map((v) => ({ v, s: aggregate(list.filter((j) => j.v === v.id)) }))
@@ -31,15 +39,38 @@ function Scores() {
       <PageHeader eyebrow="Driving behaviour" title="Scores" sub={`${fleet.journeys} journeys · ${Math.round(fleet.miles).toLocaleString("en-GB")} miles · weighted by miles`} />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {RANGES.map((x) => (
-          <button
-            key={x.k}
-            onClick={() => navigate({ search: { range: x.k } })}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${r.k === x.k ? "bg-navy text-navy-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}
-          >
-            {x.label}
-          </button>
-        ))}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className="inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary">
+              <CalendarIcon className="size-4 text-muted-foreground" />
+              {format(from, "d MMM yyyy")} – {format(to, "d MMM yyyy")}
+              {activePreset && <span className="text-xs text-muted-foreground">· Last {activePreset} days</span>}
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="flex w-auto gap-0 p-0" align="start">
+            <div className="flex flex-col gap-1 border-r p-3">
+              <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">Presets</p>
+              {PRESETS.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setRange(subDays(today, n - 1), today)}
+                  className={`rounded-md px-3 py-1.5 text-left text-sm transition-colors ${activePreset === n ? "bg-navy text-navy-foreground" : "hover:bg-secondary"}`}
+                >
+                  Last {n} days
+                </button>
+              ))}
+            </div>
+            <Calendar
+              mode="range"
+              numberOfMonths={2}
+              defaultMonth={subDays(to, 31)}
+              selected={{ from, to }}
+              onSelect={(r) => r?.from && setRange(r.from, r.to ?? r.from)}
+              disabled={{ after: today }}
+              className="pointer-events-auto p-3"
+            />
+          </PopoverContent>
+        </Popover>
       </div>
 
       <ScoreBoard s={fleet} />
