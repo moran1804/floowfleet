@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
-import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, vehicleScore, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil } from "@/data/fleet";
+import { vehicleById, driverById, STATUS, SRC, toLatLng, vehicleMonth, vehicleScore, mi, journeys, dayLabel, time, placeName, dateLong, daysUntil, VEHICLE_DATA } from "@/data/fleet";
 
 export const Route = createFileRoute("/vehicles/$id")({
   loader: ({ params }) => {
@@ -62,6 +62,19 @@ function VehicleDetail() {
           </dl>
         </Card>
       </div>
+      {VEHICLE_DATA[v.id] && (
+        <Card className="mt-6">
+          <CardTitle right={<Pill tone="primary" dot>Live from {VEHICLE_DATA[v.id].source}</Pill>}>Vehicle data</CardTitle>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {VEHICLE_DATA[v.id].items.map((x) => (
+              <div key={x.k} className="rounded-xl border p-3">
+                <p className="text-xs text-muted-foreground">{x.k}</p>
+                <p className={`mt-1 text-sm font-semibold ${x.tone === "danger" ? "text-danger" : x.tone === "warning" ? "text-warning" : x.tone === "success" ? "text-success" : ""}`}>{x.v}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
       <Card className="mt-6">
         <CardTitle right={<Link to="/journeys" search={{ vehicle: v.id }} className="text-xs font-medium text-primary">View all {v.reg} journeys →</Link>}>Recent journeys</CardTitle>
         <Table head={["When", "Route", "Distance", "Type", "Score"]}>
