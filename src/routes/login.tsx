@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Lock, Eye, EyeOff, AlertCircle, ShieldCheck, Navigation, Check, Loader2 } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
 import logo from "@/assets/floow-logo.svg";
+import symbolWhite from "@/assets/floow-symbol-white.svg";
 import hero from "@/assets/road-hero.jpg.asset.json";
 
 export const Route = createFileRoute("/login")({
@@ -49,7 +50,7 @@ function Login() {
     <div className="flex min-h-screen flex-col bg-card lg:flex-row">
       <section className="flex min-w-0 flex-1 flex-col px-6 py-6 md:px-14 md:py-10">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-[14px] bg-gradient-to-br from-navy to-primary text-base font-bold text-navy-foreground">ff</span>
+          <span className="grid size-10 place-items-center rounded-[14px] bg-gradient-to-br from-navy to-primary "><img src={symbolWhite} alt="" className="size-6" /></span>
           <span className="text-[22px] font-bold tracking-tight text-foreground">FloowFleet</span>
         </div>
 
