@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Bell } from "lucide-react";
+import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell } from "lucide-react";
 import logo from "@/assets/floow-logo.svg";
 import { issues } from "@/data/fleet";
 
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/maintenance", label: "Maintenance", icon: Wrench },
   { to: "/reports", label: "Reports", icon: FileText },
   { to: "/connections", label: "Connections", icon: PlugZap },
+  { to: "/marketplace", label: "Marketplace", icon: Store },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
