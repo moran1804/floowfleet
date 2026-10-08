@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { MapPin, Trash2 } from "lucide-react";
+import { MapPin, Pencil, Trash2 } from "lucide-react";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicles, driverById, STATUS, toLatLng, type LatLng } from "@/data/fleet";
 import { PlaceSearch } from "@/components/PlaceSearch";
-import { usePlaces, addPlace, removePlace, placeAt } from "@/lib/places";
+import { usePlaces, addPlace, updatePlace, removePlace, placeAt } from "@/lib/places";
 
 export const Route = createFileRoute("/places")({
   head: () => seo("Favourite places", "Save favourite places like your office or depot and see which vehicles are there."),
@@ -22,6 +22,7 @@ function Places() {
   const [radius, setRadius] = useState(250);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
   const [found, setFound] = useState<LatLng | null>(null);
   const [draw, setDraw] = useState(true);
   const [focus, setFocus] = useState<{ center: LatLng; zoom?: number } | null>(null);
@@ -30,14 +31,22 @@ function Places() {
     if (!pin || !name.trim()) return;
     setBusy(true); setErr("");
     try {
-      await addPlace({ name: name.trim().slice(0, 40), lat: pin.lat, lng: pin.lng, radius_m: radius });
-      setPin(null); setName("");
+      const row = { name: name.trim().slice(0, 40), lat: pin.lat, lng: pin.lng, radius_m: radius };
+      if (editId) await updatePlace(editId, row); else await addPlace(row);
+      cancel();
     } catch { setErr("Couldn't save that place. Please try again."); }
     setBusy(false);
   };
 
+  const cancel = () => { setPin(null); setName(""); setEditId(null); };
+  const zoomFor = (r: number) => (r <= 150 ? 17 : r <= 400 ? 16 : r <= 900 ? 15 : r <= 2000 ? 14 : 13);
+  const select = (p: { lat: number; lng: number; radius_m: number }) => setFocus({ center: { lat: p.lat, lng: p.lng }, zoom: zoomFor(p.radius_m) });
+  const edit = (p: { id: string; name: string; lat: number; lng: number; radius_m: number }) => {
+    setEditId(p.id); setName(p.name); setPin({ lat: p.lat, lng: p.lng }); setRadius(p.radius_m); select(p);
+  };
+
   const circles = [
-    ...places.map((p) => ({ id: p.id, center: { lat: p.lat, lng: p.lng }, radius: p.radius_m })),
+    ...places.filter((p) => p.id !== editId).map((p) => ({ id: p.id, center: { lat: p.lat, lng: p.lng }, radius: p.radius_m })),
   ];
 
   return (
@@ -67,7 +76,7 @@ function Places() {
         </Card>
         <div className="flex flex-col gap-6 lg:col-span-2">
           <Card>
-            <CardTitle>Add a place</CardTitle>
+            <CardTitle>{editId ? "Edit place" : "Add a place"}</CardTitle>
             {!pin ? (
               <p className="text-sm text-muted-foreground">Click and drag on the map to draw a circle, or click once to drop a 250 m area. Drag the circle to move it, or its edge dots to resize.</p>
             ) : (
@@ -84,8 +93,8 @@ function Places() {
                 </div>
                 {err && <p className="text-xs text-danger">{err}</p>}
                 <div className="flex gap-2">
-                  <button disabled={busy || !name.trim()} onClick={save} className="h-9 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">Save place</button>
-                  <button onClick={() => setPin(null)} className="h-9 rounded-full border px-4 text-sm">Cancel</button>
+                  <button disabled={busy || !name.trim()} onClick={save} className="h-9 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{editId ? "Save changes" : "Save place"}</button>
+                  <button onClick={cancel} className="h-9 rounded-full border px-4 text-sm">Cancel</button>
                 </div>
               </div>
             )}
@@ -97,13 +106,14 @@ function Places() {
               {places.map((p) => {
                 const here = vehicles.filter((v) => placeAt(toLatLng(v.x, v.y), [p]));
                 return (
-                  <li key={p.id} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
+                  <li key={p.id} onClick={() => select(p)} className={`flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-secondary/60 ${editId === p.id ? "bg-primary/5" : ""}`}>
                     <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-primary"><MapPin className="size-4" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{p.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">{p.radius_m} m area · {here.length ? here.map((v) => v.reg).join(", ") : "No vehicles here"}</span>
                     </span>
-                    <button aria-label={`Remove ${p.name}`} onClick={() => removePlace(p.id)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-danger"><Trash2 className="size-4" /></button>
+                    <button aria-label={`Edit ${p.name}`} onClick={(e) => { e.stopPropagation(); edit(p); }} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"><Pencil className="size-4" /></button>
+                    <button aria-label={`Remove ${p.name}`} onClick={(e) => { e.stopPropagation(); if (editId === p.id) cancel(); void removePlace(p.id); }} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-danger"><Trash2 className="size-4" /></button>
                   </li>
                 );
               })}

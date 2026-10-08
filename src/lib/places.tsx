@@ -35,6 +35,12 @@ export async function addPlace(p: Omit<Place, "id">) {
   await refresh();
 }
 
+export async function updatePlace(id: string, p: Omit<Place, "id">) {
+  const { error } = await supabase.from("places").update(p).eq("id", id);
+  if (error) throw error;
+  await refresh();
+}
+
 export async function removePlace(id: string) {
   const { error } = await supabase.from("places").delete().eq("id", id);
   if (error) throw error;
