@@ -23,8 +23,9 @@ function Today() {
     ...due.map((c) => ({ key: c.v.id + c.kind, icon: Wrench, tone: c.days <= 14 ? "danger" : "warning", title: `${c.kind} due in ${c.days} days`, sub: `${c.v.reg} · ${c.v.make} ${c.v.model}`, to: "/maintenance" as const })),
     ...(todayEvents.length ? [{ key: "ev", icon: ShieldAlert, tone: "warning", title: `${todayEvents.length} driving events today`, sub: `Mostly ${driverById(todayEvents[0].d)?.name} · ${EVENT_LABEL[todayEvents[0].type]} at ${time(todayEvents[0].ts)}`, to: "/safety" as const }] : []),
   ].sort((a, b) => Number(/permission/i.test(a.title)) - Number(/permission/i.test(b.title)));
-  const shown = actions.length > 7 && /permission/i.test(actions[actions.length - 1].title)
-    ? [...actions.slice(0, 6), actions[actions.length - 1]]
+  const last = actions.at(-1);
+  const shown = actions.length > 7 && last && /permission/i.test(last.title)
+    ? [...actions.slice(0, 6), last]
     : actions.slice(0, 7);
 
   return (
