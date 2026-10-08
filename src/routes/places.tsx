@@ -62,7 +62,7 @@ function Places() {
             draft={pin ? { center: pin, radius } : null}
             onDraftChange={(c, r) => { setPin(c); setRadius(Math.max(50, Math.min(5000, r))); }}
             onMapClick={setPin}
-            markers={[...(found ? [{ id: "search", position: found, color: "#E08A00", size: "sm" as const, title: "Search result" }] : []), ...vehicles.map((v) => ({ id: v.id, position: toLatLng(v.x, v.y), label: driverById(v.driver)?.ini, color: TONE_HEX[STATUS[v.status].tone], size: "sm", title: v.reg }))]}
+            markers={[...(found ? [{ id: "search", position: found, color: "#E08A00", size: "sm" as const, title: "Search result" }] : []), ...vehicles.map((v) => ({ id: v.id, position: toLatLng(v.x, v.y), label: driverById(v.driver)?.ini, color: TONE_HEX[STATUS[v.status].tone], size: "sm" as const, title: v.reg }))]}
           />
         </Card>
         <div className="flex flex-col gap-6 lg:col-span-2">
