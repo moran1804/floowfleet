@@ -1,8 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Lock, Eye, EyeOff, AlertCircle, ShieldCheck, Navigation, Check, Loader2 } from "lucide-react";
-import { unlockSite } from "@/lib/gate.functions";
+import { Lock, Mail, Eye, EyeOff, AlertCircle, ShieldCheck, Navigation, Check, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { isFloowEmail } from "@/lib/email-domain";
 import logo from "@/assets/floow-logo.svg";
 import symbolWhite from "@/assets/floow-symbol-white.svg";
 import hero from "@/assets/road-hero.jpg.asset.json";
@@ -23,27 +23,32 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const router = useRouter();
-  const unlock = useServerFn(unlockSite);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!pw) return setError(true);
+    const em = email.trim().toLowerCase();
+    if (!isFloowEmail(em)) return setError("Please use your floow.com email address.");
+    if (pw.length < 8) return setError("Password must be at least 8 characters.");
     setLoading(true);
-    setError(false);
-    try {
-      const { ok } = await unlock({ data: { password: pw } });
-      if (!ok) { setError(true); setLoading(false); return; }
-      setDone(true);
-      setTimeout(() => router.navigate({ to: "/" }), 900);
-    } catch {
-      setError(true);
+    setError(null);
+    const { error: err } = mode === "signup"
+      ? await supabase.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: window.location.origin } })
+      : await supabase.auth.signInWithPassword({ email: em, password: pw });
+    if (err) {
       setLoading(false);
+      const m = err.message.toLowerCase();
+      setError(m.includes("invalid login") ? "That email or password isn't right." : m.includes("already") ? "That email already has an account — sign in instead." : m.includes("pwned") || m.includes("weak") ? "That password is too common. Please choose another." : err.message);
+      return;
     }
+    setDone(true);
+    setTimeout(() => router.navigate({ to: "/" }), 900);
   }
 
   return (
