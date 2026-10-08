@@ -10,14 +10,13 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/AppShell";
 import { Toaster } from "../components/ui/sonner";
-import { isUnlocked } from "../lib/gate.functions";
-import { getUnlockedCache, setUnlockedCache } from "../lib/gate-cache";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -101,19 +100,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   beforeLoad: async ({ location }) => {
+    // Session lives in browser storage, so the check runs client-side only.
+    if (typeof window === "undefined") return;
     const onLogin = location.pathname === "/login";
-    // Once unlocked in this tab, skip the check on client navigations; tolerate network blips.
-    let unlocked = typeof window !== "undefined" && getUnlockedCache();
-    if (!unlocked) {
-      try {
-        unlocked = (await isUnlocked()).unlocked;
-      } catch {
-        try { unlocked = (await isUnlocked()).unlocked; } catch { unlocked = false; }
-      }
-    }
-    if (typeof window !== "undefined") setUnlockedCache(unlocked);
-    if (!unlocked && !onLogin) throw redirect({ to: "/login" });
-    if (unlocked && onLogin) throw redirect({ to: "/" });
+    const { data } = await supabase.auth.getSession();
+    const signedIn = !!data.session;
+    if (!signedIn && !onLogin) throw redirect({ to: "/login" });
+    if (signedIn && onLogin) throw redirect({ to: "/" });
   },
   shellComponent: RootShell,
   component: RootComponent,
@@ -137,7 +130,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   const bare = useRouterState({ select: (s) => s.location.pathname === "/login" });
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Covers first page load (server render can't see the session).
+    supabase.auth.getSession().then(({ data }) => {
+      const onLogin = window.location.pathname === "/login";
+      if (!data.session && !onLogin) router.navigate({ to: "/login", replace: true });
+      else if (data.session && onLogin) router.navigate({ to: "/", replace: true });
+      setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") router.invalidate();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [router]);
+
+  if (!ready) return <div className="min-h-screen bg-background" />;
 
   return (
     <QueryClientProvider client={queryClient}>

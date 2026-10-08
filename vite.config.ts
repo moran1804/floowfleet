@@ -13,6 +13,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    optimizeDeps: { include: ["@radix-ui/react-popover", "react-day-picker", "date-fns"] },
+    optimizeDeps: { include: ["@radix-ui/react-popover", "react-day-picker", "date-fns", "@supabase/supabase-js"] },
   },
 });

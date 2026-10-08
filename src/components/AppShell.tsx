@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { lockSite } from "@/lib/gate.functions";
-import { resetUnlockedCache } from "@/lib/gate-cache";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import type { ReactNode } from "react";
 import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell, LogOut } from "lucide-react";
 import logo from "@/assets/floow-logo.svg";
@@ -22,9 +21,10 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const lock = useServerFn(lockSite);
   const navigate = useNavigate();
-  const signOut = async () => { try { await lock(); } catch { /* still leave */ } resetUnlockedCache(); navigate({ to: "/login", replace: true }); };
+  const [email, setEmail] = useState("");
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? "")); }, []);
+  const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/login", replace: true }); };
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card px-4 py-6 md:flex">
@@ -52,8 +52,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
           <span className="grid size-8 place-items-center rounded-full bg-navy text-xs font-semibold text-navy-foreground">MH</span>
           <div className="min-w-0 text-xs">
-            <p className="truncate font-medium text-foreground">Mike Harrison</p>
-            <p className="truncate text-muted-foreground">Harrison Electrical Ltd</p>
+            <p className="truncate font-medium text-foreground">Harrison Electrical Ltd</p>
+            <p className="truncate text-muted-foreground">{email || "Signed in"}</p>
           </div>
         </div>
       </aside>
