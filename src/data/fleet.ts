@@ -129,7 +129,9 @@ for (const j of journeys) {
   const subs = {} as Record<ScoreKey, number>;
   SCORE_KEYS.forEach((k, i) => {
     const pen = j.events.filter((e: any) => EVENT_KEY[e.type] === k).reduce((s: number, e: any) => s + (PENALTY[e.sev] ?? 0), 0);
-    subs[k] = Math.max(20, Math.min(100, Math.round(d.sub[k] + 5 + jitter(j.id, i) - pen)));
+    // Compress into a realistic band: most scores land 70–90, rarely above 93.
+    const raw = d.sub[k] + jitter(j.id, i) - pen * 0.6;
+    subs[k] = Math.max(55, Math.min(93, Math.round(62 + (raw - 50) * 0.5)));
   });
   j.subs = subs;
   j.score = Math.round(SCORE_KEYS.reduce((s, k) => s + subs[k], 0) / SCORE_KEYS.length);
