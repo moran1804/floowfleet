@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -130,7 +130,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   const bare = useRouterState({ select: (s) => s.location.pathname === "/login" });
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Covers first page load (server render can't see the session).
+    supabase.auth.getSession().then(({ data }) => {
+      const onLogin = window.location.pathname === "/login";
+      if (!data.session && !onLogin) router.navigate({ to: "/login", replace: true });
+      else if (data.session && onLogin) router.navigate({ to: "/", replace: true });
+      setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") router.invalidate();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [router]);
+
+  if (!ready) return <div className="min-h-screen bg-background" />;
 
   return (
     <QueryClientProvider client={queryClient}>
