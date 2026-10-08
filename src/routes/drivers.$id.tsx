@@ -3,7 +3,7 @@ import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tool
 import { format, parseISO, startOfDay, endOfDay, subDays, differenceInCalendarDays } from "date-fns";
 import { TrendingUp, TrendingDown, Minus, Lightbulb, AlertTriangle, Moon, Phone, Award } from "lucide-react";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, Score, Avatar, Pill } from "@/components/ff";
+import { Card, CardTitle, Score, Avatar, Pill, ScoreBoard } from "@/components/ff";
 import { DateRangePicker } from "@/components/DateRangePicker";
 import { driverById, vehicleById, journeys, aggregate, NOW, DAY, SCORE_KEYS, SCORE_LABEL, EVENT_LABEL, placeName, dayLabel, time, mi, scoreTone, type ScoreKey } from "@/data/fleet";
 
@@ -108,6 +108,8 @@ function DriverDetail() {
         <p className="text-sm text-muted-foreground">Showing {first}'s driving for the selected period</p>
         <DateRangePicker from={from} to={to} onChange={setRange} />
       </div>
+
+      {s.journeys > 0 && <div className="mb-6"><ScoreBoard s={s} title="Overall score" note={`${s.journeys} journeys · weighted by miles`} /></div>}
 
       {/* Stats */}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
