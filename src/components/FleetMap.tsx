@@ -79,9 +79,13 @@ export function FleetMap({
   fit = true,
   circles = [],
   onMapClick,
+  onDraw,
+  focus,
 }: {
   circles?: MapCircle[];
   onMapClick?: ((p: LatLng) => void) | undefined;
+  onDraw?: ((center: LatLng, radius: number) => void) | undefined;
+  focus?: { center: LatLng; zoom?: number } | null | undefined;
   markers?: MapMarker[];
   lines?: MapLine[];
   className?: string;
@@ -96,6 +100,8 @@ export function FleetMap({
   const [failed, setFailed] = useState(false);
   const clickRef = useRef(onMapClick);
   clickRef.current = onMapClick;
+  const drawRef = useRef(onDraw);
+  drawRef.current = onDraw;
 
   useEffect(() => {
     let alive = true;
