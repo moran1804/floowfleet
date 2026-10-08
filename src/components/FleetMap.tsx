@@ -49,14 +49,16 @@ export type MapMarker = {
   label?: string | undefined;
   color?: string | undefined;
   size?: "sm" | "md" | "lg" | undefined;
+  selected?: boolean | undefined;
   title?: string | undefined;
   onClick?: (() => void) | undefined;
 };
 export type MapLine = { id: string; path: LatLng[]; color?: string | undefined; weight?: number | undefined };
 
-function pinSvg(color: string, label: string, size: number) {
+function pinSvg(color: string, label: string, size: number, selected = false) {
   const r = size / 2;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${r}" cy="${r}" r="${r - 2}" fill="${color}" stroke="white" stroke-width="3"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Inter,Arial" font-weight="600" font-size="${size * 0.36}" fill="white">${label}</text></svg>`;
+  const halo = selected ? `<circle cx="${r}" cy="${r}" r="${r}" fill="${color}" fill-opacity="0.25"/>` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${halo}<circle cx="${r}" cy="${r}" r="${selected ? r * 0.62 : r - 2}" fill="${color}" stroke="white" stroke-width="3"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Inter,Arial" font-weight="600" font-size="${size * (selected ? 0.24 : 0.36)}" fill="white">${label}</text></svg>`;
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
@@ -105,7 +107,7 @@ export function FleetMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size]), lines.map((l) => [l.id, l.path.length, l.color])]);
+  const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size, m.selected]), lines.map((l) => [l.id, l.path.length, l.color])]);
 
   useEffect(() => {
     if (!ready || !map.current) return;
@@ -120,12 +122,13 @@ export function FleetMap({
       l.path.forEach((p) => bounds.extend(p));
     }
     for (const m of markers) {
-      const px = m.size === "sm" ? 18 : m.size === "lg" ? 40 : 32;
+      const px = m.selected ? 64 : m.size === "sm" ? 18 : m.size === "lg" ? 40 : 32;
       const mk = new g.Marker({
         map: map.current,
         position: m.position,
         title: m.title,
-        icon: { url: pinSvg(m.color ?? "#0B2141", m.label ?? "", px), scaledSize: new g.Size(px, px), anchor: new g.Point(px / 2, px / 2) },
+        zIndex: m.selected ? 1000 : undefined,
+        icon: { url: pinSvg(m.color ?? "#0B2141", m.label ?? "", px, m.selected), scaledSize: new g.Size(px, px), anchor: new g.Point(px / 2, px / 2) },
       });
       if (m.onClick) mk.addListener("click", m.onClick);
       overlays.current.push(mk);
