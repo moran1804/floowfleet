@@ -36,7 +36,7 @@ function Today() {
         <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
         <Stat label="Miles this week" value={Math.round(weekMiles).toLocaleString("en-GB")} hint="↑ 6% on last week" tone="muted" />
         <Stat label="Journeys this week" value={journeysSince(7 * DAY).length} hint="Across all vehicles" />
-        <Stat label="Fleet safety score" value={avgScore} hint="↑ 2 points this month" tone="success" />
+        <Stat label="Safety events" value={events.filter((e) => e.ts > NOW - 7 * DAY).length} hint={`${todayEvents.length} today · last 7 days`} tone="muted" />
       </div>
 
       <FleetScores />
