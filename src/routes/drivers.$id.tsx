@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceLine } from "recharts";
 import { format, parseISO, startOfDay, endOfDay, subDays, differenceInCalendarDays } from "date-fns";
 import { TrendingUp, TrendingDown, Minus, Lightbulb, AlertTriangle, Moon, Phone, Award } from "lucide-react";
@@ -28,6 +29,7 @@ function DriverDetail() {
   const { id } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/drivers/$id" });
+  const [metric, setMetric] = useState<"overall" | ScoreKey>("overall");
   const d = driverById(id)!;
   const today = new Date(NOW);
   const parse = (v: string | undefined, def: Date) => { const x = v ? parseISO(v) : def; return isNaN(x.getTime()) ? def : x; };
