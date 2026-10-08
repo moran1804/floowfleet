@@ -81,11 +81,15 @@ export function FleetMap({
   onMapClick,
   onDraw,
   focus,
+  draft,
+  onDraftChange,
 }: {
   circles?: MapCircle[];
   onMapClick?: ((p: LatLng) => void) | undefined;
   onDraw?: ((center: LatLng, radius: number) => void) | undefined;
   focus?: { center: LatLng; zoom?: number } | null | undefined;
+  draft?: { center: LatLng; radius: number } | null | undefined;
+  onDraftChange?: ((center: LatLng, radius: number) => void) | undefined;
   markers?: MapMarker[];
   lines?: MapLine[];
   className?: string;
@@ -166,6 +170,31 @@ export function FleetMap({
     map.current.panTo(focus.center);
     map.current.setZoom(focus.zoom ?? 16);
   }, [ready, focus]);
+
+  // Editable draft circle (drag to move, handles to resize) — kept separate so it isn't rebuilt mid-drag
+  const draftObj = useRef<any>(null);
+  const draftCb = useRef(onDraftChange);
+  draftCb.current = onDraftChange;
+  useEffect(() => {
+    if (!ready || !map.current) return;
+    const g = window.google.maps;
+    if (!draft) { draftObj.current?.setMap(null); draftObj.current = null; return; }
+    if (!draftObj.current) {
+      const c = new g.Circle({ map: map.current, center: draft.center, radius: draft.radius, editable: true, draggable: true, strokeColor: "#E08A00", strokeWeight: 2, fillColor: "#E08A00", fillOpacity: 0.15, zIndex: 50 });
+      const emit = () => {
+        const ctr = c.getCenter();
+        draftCb.current?.({ lat: ctr.lat(), lng: ctr.lng() }, Math.round(c.getRadius()));
+      };
+      c.addListener("radius_changed", emit);
+      c.addListener("dragend", emit);
+      draftObj.current = c;
+    } else {
+      const c = draftObj.current;
+      const ctr = c.getCenter();
+      if (Math.abs(ctr.lat() - draft.center.lat) > 1e-7 || Math.abs(ctr.lng() - draft.center.lng) > 1e-7) c.setCenter(draft.center);
+      if (Math.abs(c.getRadius() - draft.radius) > 1) c.setRadius(draft.radius);
+    }
+  }, [ready, draft?.center.lat, draft?.center.lng, draft?.radius, !!draft]);
 
   const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size, m.selected]), lines.map((l) => [l.id, l.path.length, l.color]), circles]);
 
