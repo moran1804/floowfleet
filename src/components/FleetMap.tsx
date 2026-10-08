@@ -63,6 +63,13 @@ function pinSvg(color: string, label: string, size: number, selected = false) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
+function distM(a: LatLng, b: LatLng) {
+  const R = 6371000, toR = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * toR, dLng = (b.lng - a.lng) * toR;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 export function FleetMap({
   markers = [],
   lines = [],
@@ -105,7 +112,35 @@ export function FleetMap({
           zoomControl: true,
           gestureHandling: "cooperative",
         });
-        map.current.addListener("click", (e: any) => clickRef.current?.({ lat: e.latLng.lat(), lng: e.latLng.lng() }));
+        const m = map.current;
+        let start: any = null;
+        let live: any = null;
+        let dragged = false;
+        const ll = (e: any) => ({ lat: e.latLng.lat(), lng: e.latLng.lng() });
+        m.addListener("mousedown", (e: any) => {
+          if (!drawRef.current) return;
+          start = e.latLng; dragged = false;
+          live = new g.Circle({ map: m, center: start, radius: 1, strokeColor: "#E08A00", strokeWeight: 2, fillColor: "#E08A00", fillOpacity: 0.15, clickable: false });
+        });
+        m.addListener("mousemove", (e: any) => {
+          if (!start || !live) return;
+          const r = g.geometry ? g.geometry.spherical.computeDistanceBetween(start, e.latLng) : distM(ll({ latLng: start }), ll(e));
+          if (r > 15) dragged = true;
+          live.setRadius(r);
+        });
+        const finish = () => {
+          if (!start || !live) return;
+          const r = Math.round(live.getRadius());
+          const c = { lat: start.lat(), lng: start.lng() };
+          live.setMap(null); live = null; start = null;
+          if (dragged) drawRef.current?.(c, Math.max(50, Math.min(5000, r)));
+        };
+        m.addListener("mouseup", finish);
+        document.addEventListener("mouseup", finish);
+        m.addListener("click", (e: any) => {
+          if (dragged) { dragged = false; return; }
+          clickRef.current?.(ll(e));
+        });
         setReady(true);
       })
       .catch(() => alive && setFailed(true));
@@ -114,6 +149,17 @@ export function FleetMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!ready || !map.current) return;
+    map.current.setOptions({ draggable: !onDraw, draggableCursor: onDraw ? "crosshair" : null });
+  }, [ready, !!onDraw]);
+
+  useEffect(() => {
+    if (!ready || !map.current || !focus) return;
+    map.current.panTo(focus.center);
+    map.current.setZoom(focus.zoom ?? 16);
+  }, [ready, focus]);
 
   const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size, m.selected]), lines.map((l) => [l.id, l.path.length, l.color]), circles]);
 
