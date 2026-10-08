@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { seo } from "@/lib/seo";
 import { PlaceTag, usePlaces, placeAt } from "@/lib/places";
-import { MapPin } from "lucide-react";
+import { MapPin, ChevronDown } from "lucide-react";
 import type { LatLng } from "@/data/fleet";
 import { Pill, Avatar } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
@@ -62,9 +62,10 @@ function LiveMap() {
       <div className="relative order-1 min-w-0 lg:order-none lg:h-full">
       <div className="absolute right-3 top-3 z-10 w-64 max-w-[calc(100%-1.5rem)] rounded-xl border bg-card/95 shadow-lg backdrop-blur">
         <div className="flex items-center gap-2 p-2.5">
-          <button onClick={() => setMenuOpen((o) => !o)} className="flex flex-1 items-center gap-2 text-left text-sm font-medium">
-            <MapPin className="size-4 text-primary" /> Favourite places
-            <span className="text-xs font-normal text-muted-foreground">{places.length}</span>
+          <button onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} className="-m-1 flex flex-1 items-center gap-2 rounded-lg p-1 text-left text-sm font-medium hover:bg-secondary">
+            <MapPin className="size-4 shrink-0 text-primary" /> Favourite places
+            <span className="rounded-full bg-secondary px-1.5 text-xs font-normal text-muted-foreground">{places.length}</span>
+            <ChevronDown className={`ml-auto size-4 shrink-0 text-muted-foreground transition-transform ${menuOpen ? "rotate-180" : ""}`} />
           </button>
           <button role="switch" aria-checked={showPlaces} aria-label="Show favourite places" onClick={() => setShowPlaces((s) => !s)} className={`relative h-5 w-9 rounded-full transition-colors ${showPlaces ? "bg-primary" : "bg-muted"}`}>
             <span className={`absolute top-0.5 size-4 rounded-full bg-background shadow transition-all ${showPlaces ? "left-[18px]" : "left-0.5"}`} />
