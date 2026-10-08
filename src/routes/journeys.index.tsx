@@ -2,10 +2,13 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { seo } from "@/lib/seo";
 import { Card, PageHeader, Pill, Table, Score, MobileRow } from "@/components/ff";
-import { journeys, vehicles, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
+import { journeys, vehicles, drivers, driverById, vehicleById, dayLabel, time, placeName, mi, milesFor } from "@/data/fleet";
 
 export const Route = createFileRoute("/journeys/")({
-  validateSearch: (s: Record<string, unknown>): { vehicle?: string } => (typeof s['vehicle'] === "string" ? { vehicle: s['vehicle'] } : {}),
+  validateSearch: (s: Record<string, unknown>): { vehicle?: string; driver?: string } => ({
+    ...(typeof s['vehicle'] === "string" ? { vehicle: s['vehicle'] } : {}),
+    ...(typeof s['driver'] === "string" ? { driver: s['driver'] } : {}),
+  }),
   head: () => seo("Journeys", "Every trip your vehicles have made, with distance, driving score and business or personal classification."),
   component: Journeys,
 });
@@ -14,10 +17,13 @@ const FILTERS = ["All", "Business", "Personal", "With events"] as const;
 
 function Journeys() {
   const navigate = useNavigate();
-  const { vehicle } = Route.useSearch();
+  const { vehicle, driver } = Route.useSearch();
   const veh = vehicle ? vehicleById(vehicle) : undefined;
+  const drv = driver ? driverById(driver) : undefined;
+  const setSearch = (next: { vehicle?: string; driver?: string }) =>
+    navigate({ to: "/journeys", search: { ...(next.vehicle ? { vehicle: next.vehicle } : {}), ...(next.driver ? { driver: next.driver } : {}) } });
   const [f, setF] = useState<(typeof FILTERS)[number]>("All");
-  const base = veh ? journeys.filter((j) => j.v === veh.id) : journeys;
+  const base = journeys.filter((j) => (!veh || j.v === veh.id) && (!drv || j.d === drv.id));
   const list = base.filter((j) => (f === "All" ? true : f === "With events" ? j.events.length : j.cls === f));
   return (
     <>
@@ -32,7 +38,7 @@ function Journeys() {
       )}
       <PageHeader
         eyebrow="Last 30 days"
-        title={veh ? `Journeys · ${veh.reg}` : "Journeys"}
+        title={["Journeys", veh?.reg, drv?.name].filter(Boolean).join(" · ")}
         sub={`${base.length} journeys · ${Math.round(milesFor(base)).toLocaleString("en-GB")} miles`}
       />
       <div className="mb-4 flex flex-wrap items-center gap-2 [&>button]:py-2 sm:[&>button]:py-1.5">
@@ -40,14 +46,24 @@ function Journeys() {
           <button key={x} onClick={() => setF(x)} className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${f === x ? "bg-navy text-navy-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}>{x}</button>
         ))}
         <select
+          aria-label="Filter by driver"
+          value={drv?.id ?? ""}
+          onChange={(e) => setSearch({ vehicle: veh?.id, driver: e.target.value })}
+          className="w-full rounded-full border bg-card px-4 py-2 text-sm sm:ml-auto sm:w-auto sm:py-1.5 sm:text-xs font-medium outline-none focus:border-primary"
+        >
+          <option value="">All drivers</option>
+          {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+        <select
           aria-label="Filter by vehicle"
           value={veh?.id ?? ""}
-          onChange={(e) => navigate({ to: "/journeys", search: e.target.value ? { vehicle: e.target.value } : {} })}
-          className="w-full rounded-full border bg-card px-4 py-2 text-sm sm:ml-auto sm:w-auto sm:py-1.5 sm:text-xs font-medium outline-none focus:border-primary"
+          onChange={(e) => setSearch({ vehicle: e.target.value, driver: drv?.id })}
+          className="w-full rounded-full border bg-card px-4 py-2 text-sm sm:w-auto sm:py-1.5 sm:text-xs font-medium outline-none focus:border-primary"
         >
           <option value="">All vehicles</option>
           {vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg} · {v.make} {v.model}</option>)}
         </select>
+        {(veh || drv) && <button onClick={() => setSearch({})} className="text-xs font-medium text-primary hover:underline">Clear</button>}
       </div>
       <Card>
         <Table
