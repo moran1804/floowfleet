@@ -124,13 +124,17 @@ function DriverDetail() {
         <>
           <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="lg:col-span-2">
-              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 1 ? "Daily" : "Every 3 days"} · dashed = fleet</span>}>Score trend</CardTitle>
+              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 1 ? "Daily" : "Every 3 days"}</span>}>Score trend</CardTitle>
               <div className="-mt-1 mb-3 flex flex-wrap gap-1.5">
                 {(["overall", ...SCORE_KEYS] as const).map((k) => (
                   <button key={k} onClick={() => setMetric(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${metric === k ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
                     {k === "overall" ? "Overall" : SCORE_LABEL[k]}
                   </button>
                 ))}
+              </div>
+              <div className="mb-2 flex flex-wrap items-center gap-4 text-xs">
+                <span className="flex items-center gap-2 font-medium"><span className="flex items-center"><span className="h-0.5 w-3 bg-primary" /><span className="size-2 rounded-full bg-primary" /><span className="h-0.5 w-3 bg-primary" /></span>{first}{metric === "overall" ? "" : ` · ${SCORE_LABEL[metric]}`}</span>
+                <span className="flex items-center gap-2 text-muted-foreground"><span className="w-8 border-t-2 border-dashed border-muted-foreground" />Fleet average</span>
               </div>
               <div className="h-60">
                 <ResponsiveContainer>
