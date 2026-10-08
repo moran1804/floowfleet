@@ -88,6 +88,28 @@ function LiveMap() {
           </ul>
         )}
       </div>
+      <div className="absolute bottom-3 left-3 z-10 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur">
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Key</p>
+        <ul className="space-y-1.5 text-xs">
+          {[...new Map(Object.values(STATUS).map((s: any) => [s.tone, s])).values()].map((s: any) => {
+            const labels = Object.entries(STATUS).filter(([, x]: any) => x.tone === s.tone);
+            const n = vehicles.filter((x) => STATUS[x.status].tone === s.tone).length;
+            return (
+              <li key={s.tone} className="flex items-center gap-2">
+                <span className="size-3.5 shrink-0 rounded-full border-2 border-background shadow-sm ring-1 ring-border" style={{ background: TONE_HEX[s.tone] }} />
+                <span className="flex-1">{labels.map(([, x]: any) => x.label).join(" / ")}</span>
+                <span className="tnum pl-3 font-medium text-muted-foreground">{n}</span>
+              </li>
+            );
+          })}
+          {showPlaces && (
+            <li className="flex items-center gap-2 border-t pt-1.5">
+              <span className="size-3.5 shrink-0 rounded-full border-2 border-primary bg-primary/20" />
+              <span>Favourite place</span>
+            </li>
+          )}
+        </ul>
+      </div>
       <FleetMap
         focus={focus}
         className="h-[45vh] min-h-[280px] rounded-none lg:h-full"
