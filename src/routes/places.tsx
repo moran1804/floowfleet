@@ -22,6 +22,7 @@ function Places() {
   const [radius, setRadius] = useState(250);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [found, setFound] = useState<LatLng | null>(null);
   const [draw, setDraw] = useState(true);
   const [focus, setFocus] = useState<{ center: LatLng; zoom?: number } | null>(null);
 
@@ -37,7 +38,6 @@ function Places() {
 
   const circles = [
     ...places.map((p) => ({ id: p.id, center: { lat: p.lat, lng: p.lng }, radius: p.radius_m })),
-    ...(pin ? [{ id: "new", center: pin, radius, color: "#E08A00" }] : []),
   ];
 
   return (
@@ -46,7 +46,7 @@ function Places() {
       <div className="grid gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <Card className="overflow-hidden p-2 lg:col-span-3">
           <div className="flex flex-wrap items-center gap-2 p-2">
-            <div className="min-w-[220px] flex-1"><PlaceSearch onPick={(p, n) => { setFocus({ center: p, zoom: 16 }); setPin(p); if (!name) setName(n.slice(0, 40)); }} /></div>
+            <div className="min-w-[220px] flex-1"><PlaceSearch onPick={(p, n) => { setFocus({ center: p, zoom: 16 }); setFound(p); setPin(p); if (!name) setName(n.slice(0, 40)); }} /></div>
             <div className="flex rounded-full border p-0.5 text-xs font-medium">
               <button onClick={() => setDraw(true)} className={`rounded-full px-3 py-1.5 ${draw ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Draw area</button>
               <button onClick={() => setDraw(false)} className={`rounded-full px-3 py-1.5 ${!draw ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Move map</button>
@@ -59,15 +59,17 @@ function Places() {
             onDraw={draw ? (c, r) => { setPin(c); setRadius(r); } : undefined}
             className="h-[320px] md:h-[460px]"
             circles={circles}
+            draft={pin ? { center: pin, radius } : null}
+            onDraftChange={(c, r) => { setPin(c); setRadius(Math.max(50, Math.min(5000, r))); }}
             onMapClick={setPin}
-            markers={vehicles.map((v) => ({ id: v.id, position: toLatLng(v.x, v.y), label: driverById(v.driver)?.ini, color: TONE_HEX[STATUS[v.status].tone], size: "sm", title: v.reg }))}
+            markers={[...(found ? [{ id: "search", position: found, color: "#E08A00", size: "sm" as const, title: "Search result" }] : []), ...vehicles.map((v) => ({ id: v.id, position: toLatLng(v.x, v.y), label: driverById(v.driver)?.ini, color: TONE_HEX[STATUS[v.status].tone], size: "sm", title: v.reg }))]}
           />
         </Card>
         <div className="flex flex-col gap-6 lg:col-span-2">
           <Card>
             <CardTitle>Add a place</CardTitle>
             {!pin ? (
-              <p className="text-sm text-muted-foreground">Click and drag on the map to draw a circle, or click once to drop a 250 m area.</p>
+              <p className="text-sm text-muted-foreground">Click and drag on the map to draw a circle, or click once to drop a 250 m area. Drag the circle to move it, or its edge dots to resize.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Name, e.g. Office" className="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
