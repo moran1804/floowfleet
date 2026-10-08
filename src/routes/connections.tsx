@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Cpu, Smartphone, Car, Plug, Tag } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader, Pill, Btn, Table } from "@/components/ff";
+import { AddVehicleWizard } from "@/components/AddVehicleWizard";
 import { issues, vehicles, vehicleById, driverById, SRC, resolvedHistory } from "@/data/fleet";
 
 export const Route = createFileRoute("/connections")({
@@ -11,22 +12,12 @@ export const Route = createFileRoute("/connections")({
   component: Connections,
 });
 
-const METHODS = [
-  { id: "obd", icon: Plug, t: "OBD Device", d: "Plugs into the diagnostic port. 2 minutes, no tools.", steps: ["Device selected", "Device ordered", "Device received", "Plugged in", "Connection detected", "Connected", "Active"] },
-  { id: "fitted", icon: Cpu, t: "Fitted Device", d: "Professionally installed, tamper resistant.", steps: ["Device selected", "Installer booked", "Installation complete", "Connection detected", "Connected", "Active"] },
-  { id: "tag", icon: Tag, t: "Windscreen TAG", d: "Self installed on the inside of the windscreen.", steps: ["Device selected", "Device ordered", "Device received", "TAG attached", "Connection detected", "Active"] },
-  { id: "app", icon: Smartphone, t: "Smartphone App + BLE Tag", d: "Driver's phone records journeys; the tag identifies the vehicle.", steps: ["Driver invited", "App installed", "Signed in", "Permissions granted", "BLE tag paired", "Tag assigned to vehicle", "Test journey complete"] },
-  { id: "cvd", icon: Car, t: "Connected Vehicle Data", d: "No hardware. Uses data from compatible manufacturers.", steps: ["Check compatibility", "Owner consent", "Authorised", "First data received", "Active"] },
-];
-
 function Connections() {
-  const [method, setMethod] = useState("obd");
-  const [step, setStep] = useState(2);
+  const [open, setOpen] = useState(false);
   const [done, setDone] = useState<string[]>([]);
-  const m = METHODS.find((x) => x.id === method)!;
   return (
     <>
-      <PageHeader eyebrow="Data health" title="Connections" sub="How each vehicle sends us data, and anything stopping it." />
+      <PageHeader eyebrow="Data health" title="Connections" sub="How each vehicle sends us data, and anything stopping it." right={<Btn onClick={() => setOpen(true)}><Plus className="size-4" /> Add vehicle</Btn>} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {issues.map((i) => {
