@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 animate-in fade-in duration-300 md:px-10 md:py-10">{children}</main>
+        <main className={`mx-auto w-full min-w-0 flex-1 ${isMap ? "max-w-none" : "max-w-[1680px]"} px-4 py-6 animate-in fade-in duration-300 md:px-10 md:py-10`}>{children}</main>
       </div>
     </div>
   );
