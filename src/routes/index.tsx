@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, AlertTriangle, Wrench, ShieldAlert } from "lucide-react";
 import { seo } from "@/lib/seo";
+import { PlaceTag } from "@/lib/places";
 import { Card, CardTitle, PageHeader, Pill, Stat, Avatar, Score, ScoreBoard } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, compliance, events, NOW, EVENT_LABEL, vehicleById, time, fleetScore, vehicleScore } from "@/data/fleet";
@@ -95,6 +96,7 @@ function Today() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{v.reg} <span className="font-normal text-muted-foreground">· {v.model}</span></p>
                     <p className="truncate text-xs text-muted-foreground">{v.loc}</p>
+                    <div className="mt-1 empty:hidden"><PlaceTag x={v.x} y={v.y} /></div>
                   </div>
                   <Pill tone={st.tone} dot>{v.status === "driving" ? `${v.speed} mph` : st.label}</Pill>
                 </div>

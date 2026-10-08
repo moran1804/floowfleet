@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { PlaceTag } from "@/lib/places";
 import { seo } from "@/lib/seo";
 import { Card, PageHeader, Pill, Table, Btn, Score, MobileRow } from "@/components/ff";
 import { vehicles, driverById, STATUS, SRC, vehicleMonth, mi, vehicleScore } from "@/data/fleet";
@@ -24,7 +25,7 @@ function Vehicles() {
                 onClick={() => navigate({ to: "/vehicles/$id", params: { id: v.id } })}
                 title={<>{v.reg} <span className="font-normal text-muted-foreground">· {v.make} {v.model}</span></>}
                 sub={`${driverById(v.driver)?.name} · ${SRC[v.conn.method]}`}
-                meta={<><Pill tone={st.tone} dot>{st.label}</Pill><span className="tnum">{mi(Math.round(m.miles))}</span><Link to="/journeys" search={{ vehicle: v.id }} onClick={(e) => e.stopPropagation()} className="font-medium text-primary">{m.journeys} journeys →</Link></>}
+                meta={<><Pill tone={st.tone} dot>{st.label}</Pill><PlaceTag x={v.x} y={v.y} /><span className="tnum">{mi(Math.round(m.miles))}</span><Link to="/journeys" search={{ vehicle: v.id }} onClick={(e) => e.stopPropagation()} className="font-medium text-primary">{m.journeys} journeys →</Link></>}
                 right={<Score value={vehicleScore(v.id).overall} size={44} />}
               />
             );
@@ -38,7 +39,7 @@ function Vehicles() {
                 <td><p className="font-medium">{v.reg}</p><p className="text-xs text-muted-foreground">{v.make} {v.model}</p></td>
                 <td><Score value={vehicleScore(v.id).overall} size={36} /></td>
                 <td>{driverById(v.driver)?.name}</td>
-                <td><Pill tone={st.tone} dot>{st.label}</Pill></td>
+                <td><div className="flex flex-wrap items-center gap-1.5"><Pill tone={st.tone} dot>{st.label}</Pill><PlaceTag x={v.x} y={v.y} /></div></td>
                 <td className="tnum">{mi(Math.round(m.miles))}</td>
                 <td className="tnum">{m.journeys}</td>
                 <td className="text-muted-foreground">{SRC[v.conn.method]}</td>

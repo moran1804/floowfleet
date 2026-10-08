@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ReactNode } from "react";
-import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell, LogOut } from "lucide-react";
+import { LayoutGrid, Map, Truck, Route as RouteIcon, Users, ShieldCheck, Gauge, Wrench, FileText, PlugZap, Store, Bell, MapPin, LogOut } from "lucide-react";
 import logo from "@/assets/floow-logo.svg";
 import { issues } from "@/data/fleet";
 
@@ -10,6 +10,7 @@ const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutGrid },
   { to: "/map", label: "Live map", icon: Map },
   { to: "/vehicles", label: "Vehicles", icon: Truck },
+  { to: "/places", label: "Places", icon: MapPin },
   { to: "/journeys", label: "Journeys", icon: RouteIcon },
   { to: "/drivers", label: "Drivers", icon: Users },
   { to: "/scores", label: "Scores", icon: Gauge },

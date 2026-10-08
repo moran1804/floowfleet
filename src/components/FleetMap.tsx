@@ -53,6 +53,7 @@ export type MapMarker = {
   title?: string | undefined;
   onClick?: (() => void) | undefined;
 };
+export type MapCircle = { id: string; center: LatLng; radius: number; color?: string | undefined };
 export type MapLine = { id: string; path: LatLng[]; color?: string | undefined; weight?: number | undefined };
 
 function pinSvg(color: string, label: string, size: number, selected = false) {
@@ -69,7 +70,11 @@ export function FleetMap({
   center,
   zoom = 11,
   fit = true,
+  circles = [],
+  onMapClick,
 }: {
+  circles?: MapCircle[];
+  onMapClick?: ((p: LatLng) => void) | undefined;
   markers?: MapMarker[];
   lines?: MapLine[];
   className?: string;
@@ -82,6 +87,8 @@ export function FleetMap({
   const overlays = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const clickRef = useRef(onMapClick);
+  clickRef.current = onMapClick;
 
   useEffect(() => {
     let alive = true;
@@ -98,6 +105,7 @@ export function FleetMap({
           zoomControl: true,
           gestureHandling: "cooperative",
         });
+        map.current.addListener("click", (e: any) => clickRef.current?.({ lat: e.latLng.lat(), lng: e.latLng.lng() }));
         setReady(true);
       })
       .catch(() => alive && setFailed(true));
@@ -107,7 +115,7 @@ export function FleetMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size, m.selected]), lines.map((l) => [l.id, l.path.length, l.color])]);
+  const sig = JSON.stringify([markers.map((m) => [m.id, m.position, m.label, m.color, m.size, m.selected]), lines.map((l) => [l.id, l.path.length, l.color]), circles]);
 
   useEffect(() => {
     if (!ready || !map.current) return;
@@ -120,6 +128,12 @@ export function FleetMap({
         new g.Polyline({ map: map.current, path: l.path, strokeColor: l.color ?? "#0F4DAE", strokeOpacity: 0.9, strokeWeight: l.weight ?? 4, geodesic: true }),
       );
       l.path.forEach((p) => bounds.extend(p));
+    }
+    for (const c of circles) {
+      const col = c.color ?? "#0F4DAE";
+      overlays.current.push(
+        new g.Circle({ map: map.current, center: c.center, radius: c.radius, strokeColor: col, strokeOpacity: 0.8, strokeWeight: 2, fillColor: col, fillOpacity: 0.12, clickable: false }),
+      );
     }
     for (const m of markers) {
       const px = m.selected ? 64 : m.size === "sm" ? 18 : m.size === "lg" ? 40 : 32;

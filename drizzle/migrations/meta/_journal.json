@@ -15,6 +15,13 @@
       "when": 1791455233592,
       "tag": "0001_thefloow_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791462746744,
+      "tag": "0002_create_places",
+      "breakpoints": true
     }
   ]
 }
