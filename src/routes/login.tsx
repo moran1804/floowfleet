@@ -34,7 +34,7 @@ function Login() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const em = email.trim().toLowerCase();
-    if (!isFloowEmail(em)) return setError("Please use your floow.com email address.");
+    if (!isFloowEmail(em)) return setError("Please use your thefloow.com email address.");
     if (pw.length < 8) return setError("Password must be at least 8 characters.");
     setLoading(true);
     setError(null);
@@ -71,7 +71,7 @@ function Login() {
             ) : (
               <>
                 <h1 className="mb-3 text-4xl font-bold leading-none tracking-tight md:text-[44px]">{mode === "signin" ? "Welcome back." : "Create your account."} <span className="block font-light italic">Your fleet is waiting.</span></h1>
-                <p className="mb-8 text-[15px] leading-relaxed text-muted-foreground">{mode === "signin" ? "Sign in with your floow.com email" : "Sign up with your floow.com email"} to see where your vehicles are, how your drivers are doing and what needs attention today.</p>
+                <p className="mb-8 text-[15px] leading-relaxed text-muted-foreground">{mode === "signin" ? "Sign in with your thefloow.com email" : "Sign up with your thefloow.com email"} to see where your vehicles are, how your drivers are doing and what needs attention today.</p>
                 {error && (
                   <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-2xl bg-danger/10 px-3.5 py-3 text-sm font-semibold text-danger">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />{error}
@@ -82,7 +82,7 @@ function Login() {
                     Email
                     <div className="flex h-14 items-center gap-2.5 rounded-2xl bg-secondary px-4 ring-primary transition-shadow focus-within:ring-2">
                       <Mail className="size-4 shrink-0 text-muted-foreground" />
-                      <input type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@floow.com" className="min-w-0 flex-1 bg-transparent text-base font-normal outline-none" />
+                      <input type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@thefloow.com" className="min-w-0 flex-1 bg-transparent text-base font-normal outline-none" />
                     </div>
                   </label>
                   <label className="flex flex-col gap-2 text-sm font-semibold">
