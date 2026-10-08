@@ -70,25 +70,31 @@ function Login() {
               </>
             ) : (
               <>
-                <h1 className="mb-3 text-4xl font-bold leading-none tracking-tight md:text-[44px]">Welcome back. <span className="block font-light italic">Your fleet is waiting.</span></h1>
-                <p className="mb-8 text-[15px] leading-relaxed text-muted-foreground">Enter the access password to see where your vehicles are, how your drivers are doing and what needs attention today.</p>
+                <h1 className="mb-3 text-4xl font-bold leading-none tracking-tight md:text-[44px]">{mode === "signin" ? "Welcome back." : "Create your account."} <span className="block font-light italic">Your fleet is waiting.</span></h1>
+                <p className="mb-8 text-[15px] leading-relaxed text-muted-foreground">{mode === "signin" ? "Sign in with your floow.com email" : "Sign up with your floow.com email"} to see where your vehicles are, how your drivers are doing and what needs attention today.</p>
                 {error && (
                   <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-2xl bg-danger/10 px-3.5 py-3 text-sm font-semibold text-danger">
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" />That password isn't right. Please try again.
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" />{error}
                   </div>
                 )}
                 <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+                  <label className="flex flex-col gap-2 text-sm font-semibold">
+                    Email
+                    <div className="flex h-14 items-center gap-2.5 rounded-2xl bg-secondary px-4 ring-primary transition-shadow focus-within:ring-2">
+                      <Mail className="size-4 shrink-0 text-muted-foreground" />
+                      <input type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@floow.com" className="min-w-0 flex-1 bg-transparent text-base font-normal outline-none" />
+                    </div>
+                  </label>
                   <label className="flex flex-col gap-2 text-sm font-semibold">
                     Password
                     <div className="flex h-14 items-center gap-2.5 rounded-2xl bg-secondary pl-4 pr-2 ring-primary transition-shadow focus-within:ring-2">
                       <Lock className="size-4 shrink-0 text-muted-foreground" />
                       <input
                         type={show ? "text" : "password"}
-                        autoComplete="current-password"
-                        autoFocus
+                        autoComplete={mode === "signin" ? "current-password" : "new-password"}
                         value={pw}
                         onChange={(e) => setPw(e.target.value)}
-                        placeholder="Access password"
+                        placeholder={mode === "signin" ? "Your password" : "At least 8 characters"}
                         className="min-w-0 flex-1 bg-transparent text-base font-normal outline-none"
                       />
                       <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} className="grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-card">
@@ -97,10 +103,15 @@ function Login() {
                     </div>
                   </label>
                   <button type="submit" disabled={loading} className="mt-1 flex h-14 items-center justify-center gap-2.5 rounded-3xl bg-primary text-base font-bold text-primary-foreground transition hover:opacity-90 active:scale-[0.98] disabled:opacity-70">
-                    {loading && <Loader2 className="size-4 animate-spin" />}{loading ? "Signing in…" : "Sign in"}
+                    {loading && <Loader2 className="size-4 animate-spin" />}{loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
                   </button>
                 </form>
-                <p className="mt-7 text-center text-xs text-muted-foreground">Need access? Ask your fleet administrator for the password.</p>
+                <p className="mt-7 text-center text-sm text-muted-foreground">
+                  {mode === "signin" ? "New to FloowFleet? " : "Already have an account? "}
+                  <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(null); }} className="font-semibold text-primary hover:underline">
+                    {mode === "signin" ? "Create an account" : "Sign in"}
+                  </button>
+                </p>
               </>
             )}
           </div>
