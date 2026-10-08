@@ -114,7 +114,6 @@ function Today() {
 function FleetScores() {
   const f = fleetScore();
   const facts = [
-    { k: "Overall score", v: String(f.overall) },
     { k: "Scored journeys", v: f.journeys.toLocaleString("en-GB") },
     { k: "Distance driven", v: `${Math.round(f.miles).toLocaleString("en-GB")} miles` },
     { k: "Time spent driving", v: `${Math.floor(f.minutes / 60)}h ${f.minutes % 60}m` },
@@ -124,10 +123,9 @@ function FleetScores() {
     <section className="mt-10">
       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <h2 className="font-display text-2xl">Fleet policy score</h2>
-        <span className="text-xs text-muted-foreground">Period: <span className="font-medium text-foreground">Last 30 days</span> · weighted by miles across every journey</span>
       </div>
-      <ScoreBoard s={f} note={<Pill tone="success">↑ 2 points this month</Pill>} />
-      <Card className="mt-4 grid grid-cols-2 gap-4 py-4 md:grid-cols-5">
+      <ScoreBoard s={f} title="Overall score" note={<Pill tone="success">↑ 2 points this month</Pill>} />
+      <Card className="mt-4 grid grid-cols-2 gap-4 py-4 md:grid-cols-4">
         {facts.map((x) => (
           <div key={x.k} className="text-center">
             <p className="text-xs text-muted-foreground">{x.k}</p>
