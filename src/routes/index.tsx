@@ -6,7 +6,7 @@ import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicles, drivers, driverById, issues, STATUS, toLatLng, journeysSince, milesFor, DAY, compliance, events, NOW, EVENT_LABEL, vehicleById, time, fleetScore, vehicleScore } from "@/data/fleet";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("Today", "Your fleet at a glance: where vehicles are, how they're driven and what needs attention."),
+  head: () => seo("Dashboard", "Your fleet at a glance: where vehicles are, how they're driven and what needs attention."),
   component: Today,
 });
 
@@ -30,7 +30,7 @@ function Today() {
 
   return (
     <>
-      <PageHeader eyebrow="Good morning, Mike" title="Here's your fleet today" sub="Two things need you before lunch. Everything else is running smoothly." />
+      <PageHeader eyebrow="Good morning, Mike" title="Fleet Dashboard" sub="Two things need you before lunch. Everything else is running smoothly." />
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
