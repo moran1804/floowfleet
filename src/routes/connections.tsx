@@ -48,31 +48,7 @@ function Connections() {
         })}
       </div>
 
-      <Card className="mt-6">
-        <CardTitle>Add a vehicle</CardTitle>
-        <div className="grid gap-3 md:grid-cols-5">
-          {METHODS.map((x) => (
-            <button key={x.id} onClick={() => { setMethod(x.id); setStep(0); }} className={`rounded-xl border p-4 text-left transition-all ${method === x.id ? "border-primary bg-secondary" : "hover:bg-secondary/50"}`}>
-              <x.icon className="size-5 text-primary" strokeWidth={1.75} />
-              <p className="mt-3 text-sm font-medium">{x.t}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{x.d}</p>
-            </button>
-          ))}
-        </div>
-        <ol className="mt-8 flex flex-wrap items-center gap-y-4">
-          {m.steps.map((s, i) => (
-            <li key={s} className="flex items-center">
-              <span className={`grid size-7 place-items-center rounded-full text-xs font-semibold transition-colors ${i < step ? "bg-success text-primary-foreground" : i === step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i < step ? <Check className="size-3.5" /> : i + 1}</span>
-              <span className={`ml-2 text-xs ${i === step ? "font-medium" : "text-muted-foreground"}`}>{s}</span>
-              {i < m.steps.length - 1 && <span className="mx-3 h-px w-6 bg-border" />}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-6 flex gap-2">
-          <Btn variant="outline" onClick={() => setStep(Math.max(0, step - 1))}>Back</Btn>
-          <Btn onClick={() => { if (step >= m.steps.length - 1) toast.success("Vehicle is live on FloowFleet"); setStep(Math.min(m.steps.length - 1, step + 1)); }}>{step >= m.steps.length - 1 ? "Finish" : "Next step"}</Btn>
-        </div>
-      </Card>
+      <AddVehicleWizard open={open} onOpenChange={setOpen} />
 
       <Card className="mt-6">
         <CardTitle>All vehicles</CardTitle>
