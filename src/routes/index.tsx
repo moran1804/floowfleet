@@ -22,7 +22,10 @@ function Today() {
     ...issues.map((i) => ({ key: i.id, icon: AlertTriangle, tone: i.sev === "red" ? "danger" : "warning", title: i.kind, sub: `${vehicleById(i.v).reg} · ${i.action}`, to: "/connections" as const })),
     ...due.map((c) => ({ key: c.v.id + c.kind, icon: Wrench, tone: c.days <= 14 ? "danger" : "warning", title: `${c.kind} due in ${c.days} days`, sub: `${c.v.reg} · ${c.v.make} ${c.v.model}`, to: "/maintenance" as const })),
     ...(todayEvents.length ? [{ key: "ev", icon: ShieldAlert, tone: "warning", title: `${todayEvents.length} driving events today`, sub: `Mostly ${driverById(todayEvents[0].d)?.name} · ${EVENT_LABEL[todayEvents[0].type]} at ${time(todayEvents[0].ts)}`, to: "/safety" as const }] : []),
-  ];
+  ].sort((a, b) => Number(/permission/i.test(a.title)) - Number(/permission/i.test(b.title)));
+  const shown = actions.length > 7 && /permission/i.test(actions[actions.length - 1].title)
+    ? [...actions.slice(0, 6), actions[actions.length - 1]]
+    : actions.slice(0, 7);
 
   return (
     <>
@@ -41,7 +44,7 @@ function Today() {
         <Card className="lg:col-span-2">
           <CardTitle right={<span className="text-xs text-muted-foreground">{actions.length} items</span>}>To deal with today</CardTitle>
           <ul className="-mx-2 flex flex-col">
-            {actions.slice(0, 7).map((a) => (
+            {shown.map((a) => (
               <li key={a.key}>
                 <Link to={a.to} className="group flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-secondary">
                   <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full ${a.tone === "danger" ? "bg-danger/10 text-danger" : "bg-warning/15 text-warning"}`}>
