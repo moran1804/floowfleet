@@ -57,13 +57,16 @@ function DriverDetail() {
   const days = differenceInCalendarDays(to, from) + 1;
   const bucket = days > 45 ? 3 : 1;
   const pick = (a: ReturnType<typeof aggregate>) => (metric === "overall" ? a.overall : a.subs[metric]);
+  // Rolling 7-day score per point so the line spans the whole range and still moves day to day
+  const allMine = journeys.filter((j) => j.d === id);
+  const roll = (list: typeof journeys, t: number) => { const a = aggregate(list.filter((j) => j.ts >= t - 6 * DAY && j.ts < t + bucket * DAY)); return a.journeys ? pick(a) : null; };
   const trend: { label: string; score: number | null; fleet: number | null }[] = [];
   for (let t = from.getTime(); t <= to.getTime(); t += bucket * DAY) {
-    const inB = (j: any) => j.ts >= t && j.ts < t + bucket * DAY;
-    const a = aggregate(mine.filter(inB));
-    const f = aggregate(inRange.filter(inB));
-    trend.push({ label: format(new Date(t), "d MMM"), score: a.journeys ? pick(a) : null, fleet: f.journeys ? pick(f) : null });
+    trend.push({ label: format(new Date(t), "d MMM"), score: roll(allMine, t), fleet: roll(journeys, t) });
   }
+  // Fill any remaining gaps (e.g. weekend-only drivers) so the line runs edge to edge
+  let last: number | null = trend.find((p) => p.score !== null)?.score ?? null;
+  for (const p of trend) { if (p.score === null) p.score = last; else last = p.score; }
   const hours = Array.from({ length: 24 }, (_, h) => ({ h: `${h}`, n: mine.filter((j) => new Date(j.ts).getHours() === h).length }));
 
   const ranked = [...SCORE_KEYS].sort((a, b) => s.subs[b] - s.subs[a]);
@@ -124,7 +127,7 @@ function DriverDetail() {
         <>
           <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="lg:col-span-2">
-              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 1 ? "Daily" : "Every 3 days"}</span>}>Score trend</CardTitle>
+              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 1 ? "Daily" : "Every 3 days"} · rolling 7-day</span>}>Score trend</CardTitle>
               <div className="-mt-1 mb-3 flex flex-wrap gap-1.5">
                 {(["overall", ...SCORE_KEYS] as const).map((k) => (
                   <button key={k} onClick={() => setMetric(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${metric === k ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
