@@ -7,7 +7,7 @@ import logo from "@/assets/floow-logo.svg";
 import { issues } from "@/data/fleet";
 
 const NAV = [
-  { to: "/", label: "Today", icon: LayoutGrid },
+  { to: "/", label: "Dashboard", icon: LayoutGrid },
   { to: "/map", label: "Live map", icon: Map },
   { to: "/vehicles", label: "Vehicles", icon: Truck },
   { to: "/journeys", label: "Journeys", icon: RouteIcon },
