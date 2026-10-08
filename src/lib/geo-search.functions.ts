@@ -5,8 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
 function creds() {
-  const a = process.env.LOVABLE_API_KEY;
-  const b = process.env.GOOGLE_MAPS_API_KEY;
+  const a = process.env["LOVABLE_API_KEY"];
+  const b = process.env["GOOGLE_MAPS_API_KEY"];
   if (!a || !b) throw new Error("Google Maps is not connected");
   return { Authorization: `Bearer ${a}`, "X-Connection-Api-Key": b, "Content-Type": "application/json" };
 }
