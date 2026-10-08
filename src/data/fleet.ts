@@ -122,7 +122,7 @@ const PENALTY: Record<string, number> = { High: 22, Medium: 14, Low: 7 };
 const jitter = (id: string, k: number) => {
   let h = k * 131;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return (h % 7) - 3;
+  return (h % 21) - 10;
 };
 for (const j of journeys) {
   const d = drivers.find((x) => x.id === j.d);

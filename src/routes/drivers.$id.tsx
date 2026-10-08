@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceLine } from "recharts";
+import { Area, AreaChart, Line, ComposedChart, Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceLine } from "recharts";
 import { format, parseISO, startOfDay, endOfDay, subDays, differenceInCalendarDays } from "date-fns";
 import { TrendingUp, TrendingDown, Minus, Lightbulb, AlertTriangle, Moon, Phone, Award } from "lucide-react";
 import { seo } from "@/lib/seo";
@@ -132,22 +132,22 @@ function DriverDetail() {
                   </button>
                 ))}
               </div>
-              <div className="mb-2 flex flex-wrap items-center gap-4 text-xs">
-                <span className="flex items-center gap-2 font-medium"><span className="flex items-center"><span className="h-0.5 w-3 bg-primary" /><span className="size-2 rounded-full bg-primary" /><span className="h-0.5 w-3 bg-primary" /></span>{first}{metric === "overall" ? "" : ` · ${SCORE_LABEL[metric]}`}</span>
-                <span className="flex items-center gap-2 text-muted-foreground"><span className="w-8 border-t-2 border-dashed border-muted-foreground" />Fleet average</span>
-              </div>
               <div className="h-60">
                 <ResponsiveContainer>
-                  <AreaChart data={trend}>
+                  <ComposedChart data={trend}>
                     <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
                     <XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                     <YAxis domain={[(m: number) => Math.max(0, Math.floor((m - 4) / 5) * 5), (m: number) => Math.min(100, Math.ceil((m + 4) / 5) * 5)]} allowDecimals={false} axisLine={false} tickLine={false} width={28} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                     <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
-                    <Area dataKey="fleet" name="Fleet" connectNulls stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeWidth={1.5} fill="none" dot={false} />
-                    <Area dataKey="score" name={metric === "overall" ? "Score" : SCORE_LABEL[metric]} connectNulls stroke="var(--primary)" strokeWidth={2} fill="url(#g)" dot={{ r: 2.5, fill: "var(--primary)", strokeWidth: 0 }} activeDot={{ r: 4 }} />
+                    <Line type="linear" dataKey="fleet" name="Fleet average" connectNulls stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                    <Area type="linear" isAnimationActive={false} dataKey="score" name={metric === "overall" ? "Score" : SCORE_LABEL[metric]} connectNulls stroke="var(--primary)" strokeWidth={2} fill="url(#g)" dot={{ r: 2.5, fill: "var(--primary)", strokeWidth: 0 }} activeDot={{ r: 4 }} />
 
-                  </AreaChart>
+                  </ComposedChart>
                 </ResponsiveContainer>
+              </div>
+              <div className="mt-3 flex justify-center flex-wrap items-center gap-4 text-xs">
+                <span className="flex items-center gap-2 font-medium"><span className="flex items-center"><span className="h-0.5 w-3 bg-primary" /><span className="size-2 rounded-full bg-primary" /><span className="h-0.5 w-3 bg-primary" /></span>{first}{metric === "overall" ? "" : ` · ${SCORE_LABEL[metric]}`}</span>
+                <span className="flex items-center gap-2 text-muted-foreground"><span className="w-8 border-t-2 border-dashed border-muted-foreground" />Fleet average</span>
               </div>
             </Card>
             <Card>
