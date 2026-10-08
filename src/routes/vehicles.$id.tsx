@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { PlaceTag } from "@/lib/places";
 import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader, Pill, Stat, Table, Score, ScoreBoard, MobileRow } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
@@ -42,7 +43,7 @@ function VehicleDetail() {
       </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-2 lg:col-span-2">
-          <p className="px-3 pb-2 pt-2 text-sm font-semibold">{v.status === "driving" ? "Live location" : "Last known location"} <span className="font-normal text-muted-foreground">· {v.loc}</span></p>
+          <p className="px-3 pb-2 pt-2 text-sm font-semibold">{v.status === "driving" ? "Live location" : "Last known location"} <span className="font-normal text-muted-foreground">· {v.loc}</span> <PlaceTag x={v.x} y={v.y} /></p>
           <FleetMap className="h-80" markers={[{ id: v.id, position: toLatLng(v.x, v.y), label: d.ini, color: TONE_HEX[st.tone], size: "lg" }]} />
         </Card>
         <Card>
