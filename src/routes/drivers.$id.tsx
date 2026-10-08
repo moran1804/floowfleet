@@ -1,75 +1,254 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
-import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { toast } from "sonner";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceLine } from "recharts";
+import { format, parseISO, startOfDay, endOfDay, subDays, differenceInCalendarDays } from "date-fns";
+import { TrendingUp, TrendingDown, Minus, Lightbulb, AlertTriangle, Moon, Phone, Award } from "lucide-react";
 import { seo } from "@/lib/seo";
-import { Card, CardTitle, PageHeader, Score, Btn } from "@/components/ff";
-import { driverById } from "@/data/fleet";
+import { Card, CardTitle, Score, Avatar, Pill } from "@/components/ff";
+import { DateRangePicker } from "@/components/DateRangePicker";
+import { driverById, vehicleById, journeys, aggregate, NOW, DAY, SCORE_KEYS, SCORE_LABEL, EVENT_LABEL, placeName, dayLabel, time, mi, scoreTone, type ScoreKey } from "@/data/fleet";
 
 export const Route = createFileRoute("/drivers/$id")({
+  validateSearch: (s: Record<string, unknown>): { from?: string; to?: string } => ({
+    ...(typeof s["from"] === "string" ? { from: s["from"] } : {}),
+    ...(typeof s["to"] === "string" ? { to: s["to"] } : {}),
+  }),
   loader: ({ params }) => {
     const d = driverById(params.id);
     if (!d) throw notFound();
     return { name: d.name as string };
   },
-  head: ({ loaderData }) => (loaderData ? seo(loaderData.name, `Driving score, strengths and coaching for ${loaderData.name}.`) : { meta: [{ title: "Driver not found" }] }),
+  head: ({ loaderData }) => (loaderData ? seo(`${loaderData.name} · Driver dashboard`, `Driving score, insights and journeys for ${loaderData.name}.`) : { meta: [{ title: "Driver not found" }] }),
   component: DriverDetail,
 });
 
-const SUB: Record<string, string> = { speed: "Speed", braking: "Braking", accel: "Acceleration", corner: "Cornering", distraction: "Phone use" };
+const iso = (d: Date) => format(d, "yyyy-MM-dd");
+const toneBg = (s: number) => ({ success: "bg-success", warning: "bg-warning", danger: "bg-danger" })[scoreTone(s) as "success"];
 
 function DriverDetail() {
   const { id } = Route.useParams();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/drivers/$id" });
   const d = driverById(id)!;
-  const [msg, setMsg] = useState("");
-  const series = d.series.map((s: number, i: number) => ({ w: `W${i + 1}`, s }));
+  const today = new Date(NOW);
+  const parse = (v: string | undefined, def: Date) => { const x = v ? parseISO(v) : def; return isNaN(x.getTime()) ? def : x; };
+  const from = startOfDay(parse(search.from, subDays(today, 29)));
+  const to = endOfDay(parse(search.to, today));
+  const setRange = (f: Date, t: Date) => navigate({ search: { from: iso(f), to: iso(t) } });
+
+  const inRange = journeys.filter((j) => j.ts >= from.getTime() && j.ts <= to.getTime());
+  const mine = inRange.filter((j) => j.d === id).sort((a, b) => b.ts - a.ts);
+  const s = aggregate(mine);
+  const fleet = aggregate(inRange);
+  const spanMs = to.getTime() - from.getTime();
+  const prev = aggregate(journeys.filter((j) => j.d === id && j.ts >= from.getTime() - spanMs && j.ts < from.getTime()));
+  const delta = prev.journeys && s.journeys ? s.overall - prev.overall : null;
+
+  const evs = mine.flatMap((j) => j.events.map((e: any) => ({ ...e, ts: j.ts })));
+  const per100 = s.journeys ? (evs.length / s.miles) * 100 : 0;
+  const byType = Object.entries(evs.reduce((m: Record<string, number>, e) => ((m[e.type] = (m[e.type] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
+  const high = evs.filter((e) => e.sev === "High").length;
+  const night = mine.filter((j) => { const h = new Date(j.ts).getHours(); return h >= 21 || h < 6; });
+  const business = mine.filter((j) => j.cls === "Business").length;
+  const vehiclesUsed = [...new Set(mine.map((j) => j.v))].map((v) => ({ v: vehicleById(v), n: mine.filter((j) => j.v === v).length }));
+
+  // Trend: per day for ≤31 days, otherwise per week
+  const days = differenceInCalendarDays(to, from) + 1;
+  const bucket = days > 31 ? 7 : 1;
+  const trend: { label: string; score: number | null }[] = [];
+  for (let t = from.getTime(); t <= to.getTime(); t += bucket * DAY) {
+    const a = aggregate(mine.filter((j) => j.ts >= t && j.ts < t + bucket * DAY));
+    trend.push({ label: format(new Date(t), "d MMM"), score: a.journeys ? a.overall : null });
+  }
+  const hours = Array.from({ length: 24 }, (_, h) => ({ h: `${h}`, n: mine.filter((j) => new Date(j.ts).getHours() === h).length }));
+
+  const ranked = [...SCORE_KEYS].sort((a, b) => s.subs[b] - s.subs[a]);
+  const best = ranked[0] as ScoreKey, worst = ranked[ranked.length - 1] as ScoreKey;
+  const insights: { icon: any; tone: string; text: string }[] = [];
+  if (s.journeys) {
+    insights.push({ icon: Award, tone: "text-success", text: `Strongest at ${SCORE_LABEL[best].toLowerCase()} (${s.subs[best]}), ${s.subs[best] - fleet.subs[best] >= 0 ? `${s.subs[best] - fleet.subs[best]} points above` : `${fleet.subs[best] - s.subs[best]} below`} the fleet.` });
+    insights.push({ icon: Lightbulb, tone: "text-warning", text: `Biggest opportunity is ${SCORE_LABEL[worst].toLowerCase()} (${s.subs[worst]}). Lifting it to ${Math.min(100, s.subs[worst] + 10)} would raise the overall score by about ${Math.round(10 / SCORE_KEYS.length)} points.` });
+    if (delta !== null) insights.push({ icon: delta >= 0 ? TrendingUp : TrendingDown, tone: delta >= 0 ? "text-success" : "text-danger", text: delta === 0 ? "Score is steady compared with the previous period." : `Score is ${delta > 0 ? "up" : "down"} ${Math.abs(delta)} points on the previous ${days} days.` });
+    if (byType[0]) insights.push({ icon: AlertTriangle, tone: "text-danger", text: `Most common event: ${EVENT_LABEL[byType[0][0]] ?? byType[0][0]} (${byType[0][1]}×). ${per100.toFixed(1)} events per 100 miles vs ${((inRange.reduce((n, j) => n + j.events.length, 0) / fleet.miles) * 100).toFixed(1)} fleet-wide.` });
+    else insights.push({ icon: Award, tone: "text-success", text: "No safety events in this period — great driving." });
+    if (night.length) insights.push({ icon: Moon, tone: "text-primary", text: `${night.length} of ${s.journeys} journeys were at night (9pm–6am), when risk is higher.` });
+    if (s.subs.distraction < 80) insights.push({ icon: Phone, tone: "text-warning", text: "Phone handling is pulling the score down — consider enabling Do Not Disturb While Driving." });
+  }
+
+  const first = d.name.split(" ")[0];
+
   return (
     <>
       <Link to="/drivers" className="mb-4 inline-block text-xs text-muted-foreground hover:text-foreground">← Drivers</Link>
-      <PageHeader eyebrow={d.role} title={d.name} sub={d.phone} right={<Score value={d.score} size={72} />} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardTitle>Score over 8 weeks</CardTitle>
-          <div className="h-56">
-            <ResponsiveContainer>
-              <AreaChart data={series}>
-                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity={0.2} /><stop offset="1" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
-                <XAxis dataKey="w" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                <YAxis domain={[40, 100]} axisLine={false} tickLine={false} width={28} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                <Tooltip />
-                <Area dataKey="s" stroke="var(--primary)" strokeWidth={2} fill="url(#g)" />
-              </AreaChart>
-            </ResponsiveContainer>
+
+      {/* Hero */}
+      <div className="mb-6 overflow-hidden rounded-2xl bg-navy p-6 text-navy-foreground md:p-8">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar ini={d.ini} className="size-14 shrink-0 text-lg" />
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-wider opacity-70">{d.role} · Driver dashboard</p>
+              <h1 className="truncate font-display text-3xl md:text-4xl">{d.name}</h1>
+              <p className="text-sm opacity-70">{d.phone}</p>
+            </div>
           </div>
-        </Card>
-        <Card>
-          <CardTitle>Breakdown</CardTitle>
-          <ul className="space-y-4">
-            {Object.entries(d.sub).map(([k, v]: any) => (
-              <li key={k}>
-                <div className="mb-1.5 flex justify-between text-sm"><span>{SUB[k]}</span><span className="tnum font-medium">{v}</span></div>
-                <div className="h-1.5 rounded-full bg-muted"><div className={`h-full rounded-full ${v >= 85 ? "bg-success" : v >= 70 ? "bg-warning" : "bg-danger"}`} style={{ width: `${v}%` }} /></div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardTitle>Recommendation</CardTitle>
-          <p className="text-sm leading-relaxed">{d.rec}</p>
-          <div className="mt-5 grid gap-6 sm:grid-cols-2">
-            <div><p className="mb-2 text-xs font-medium text-success">Strengths</p><ul className="space-y-1.5 text-sm">{d.strengths.map((s: string) => <li key={s}>{s}</li>)}</ul></div>
-            <div><p className="mb-2 text-xs font-medium text-warning">To improve</p><ul className="space-y-1.5 text-sm">{d.improve.map((s: string) => <li key={s}>{s}</li>)}</ul></div>
+          <div className="flex items-center gap-5">
+            <div className="rounded-full bg-background p-1.5"><Score value={s.journeys ? s.overall : d.score} size={88} /></div>
+            <div>
+              <p className="text-xs uppercase tracking-wider opacity-70">Overall score</p>
+              <p className="flex items-center gap-1 text-sm">
+                {delta === null ? <><Minus className="size-4" /> No prior data</> : delta >= 0 ? <><TrendingUp className="size-4 text-success" /> +{delta} vs previous</> : <><TrendingDown className="size-4 text-danger" /> {delta} vs previous</>}
+              </p>
+              <p className="mt-0.5 text-xs opacity-70">Fleet average {fleet.overall}</p>
+            </div>
           </div>
-        </Card>
-        <Card>
-          <CardTitle>Send a coaching note</CardTitle>
-          {d.coach.map((c: any) => <p key={c.date} className="mb-3 rounded-lg bg-secondary p-3 text-xs"><span className="text-muted-foreground">{c.date}</span><br />{c.msg}</p>)}
-          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={`A friendly note to ${d.name.split(" ")[0]}…`} className="h-24 w-full resize-none rounded-lg border bg-background p-3 text-sm outline-none focus:border-primary" />
-          <Btn className="mt-3 w-full" onClick={() => { toast.success(`Note sent to ${d.name}`); setMsg(""); }}>Send note</Btn>
-        </Card>
+        </div>
       </div>
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Showing {first}'s driving for the selected period</p>
+        <DateRangePicker from={from} to={to} onChange={setRange} />
+      </div>
+
+      {/* Stats */}
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {[
+          ["Journeys", s.journeys],
+          ["Miles", Math.round(s.journeys ? s.miles : 0).toLocaleString("en-GB")],
+          ["Drive time", `${Math.floor(s.minutes / 60)}h ${s.minutes % 60}m`],
+          ["Safety events", evs.length, high ? `${high} high severity` : "None high"],
+          ["Events / 100 mi", per100.toFixed(1)],
+          ["Business", s.journeys ? `${Math.round((business / s.journeys) * 100)}%` : "–", `${s.journeys - business} private`],
+        ].map(([l, v, h]) => (
+          <Card key={l as string} className="p-4">
+            <p className="text-xs text-muted-foreground">{l}</p>
+            <p className="tnum mt-1 font-display text-2xl">{v}</p>
+            {h && <p className="text-xs text-muted-foreground">{h}</p>}
+          </Card>
+        ))}
+      </div>
+
+      {!s.journeys ? (
+        <Card><p className="py-10 text-center text-sm text-muted-foreground">No journeys for {first} in this period. Try a wider date range.</p></Card>
+      ) : (
+        <>
+          <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+            <Card className="lg:col-span-2">
+              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 7 ? "Weekly" : "Daily"} · dashed line = fleet</span>}>Score trend</CardTitle>
+              <div className="h-60">
+                <ResponsiveContainer>
+                  <AreaChart data={trend}>
+                    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis domain={[40, 100]} axisLine={false} tickLine={false} width={28} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <Tooltip />
+                    <ReferenceLine y={fleet.overall} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+                    <Area dataKey="score" name="Score" connectNulls stroke="var(--primary)" strokeWidth={2} fill="url(#g)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+            <Card>
+              <CardTitle right={<span className="text-xs text-muted-foreground">vs fleet</span>}>Score breakdown</CardTitle>
+              <ul className="space-y-4">
+                {SCORE_KEYS.map((k) => {
+                  const v = s.subs[k], f = fleet.subs[k], diff = v - f;
+                  return (
+                    <li key={k}>
+                      <div className="mb-1.5 flex justify-between text-sm">
+                        <span>{SCORE_LABEL[k]}</span>
+                        <span className="tnum font-medium">{v} <span className={`text-xs ${diff >= 0 ? "text-success" : "text-danger"}`}>{diff >= 0 ? "+" : ""}{diff}</span></span>
+                      </div>
+                      <div className="relative h-2 rounded-full bg-muted">
+                        <div className={`h-full rounded-full ${toneBg(v)}`} style={{ width: `${v}%` }} />
+                        <div className="absolute -top-0.5 h-3 w-0.5 rounded bg-foreground/60" style={{ left: `${f}%` }} title={`Fleet ${f}`} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+            <Card className="lg:col-span-2">
+              <CardTitle>Insights</CardTitle>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {insights.map((i, n) => (
+                  <li key={n} className="flex gap-3 rounded-xl bg-secondary/60 p-3.5">
+                    <i.icon className={`mt-0.5 size-4 shrink-0 ${i.tone}`} />
+                    <p className="text-sm leading-relaxed">{i.text}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 grid gap-6 border-t pt-5 sm:grid-cols-2">
+                <div><p className="mb-2 text-xs font-medium text-success">Strengths</p><ul className="space-y-1.5 text-sm">{d.strengths.map((x: string) => <li key={x}>{x}</li>)}</ul></div>
+                <div><p className="mb-2 text-xs font-medium text-warning">To improve</p><ul className="space-y-1.5 text-sm">{d.improve.map((x: string) => <li key={x}>{x}</li>)}</ul></div>
+              </div>
+            </Card>
+            <Card>
+              <CardTitle right={<span className="text-xs text-muted-foreground">{evs.length} total</span>}>Safety events</CardTitle>
+              {byType.length === 0 ? <p className="text-sm text-muted-foreground">No events in this period.</p> : (
+                <ul className="space-y-3">
+                  {byType.map(([t, n]) => (
+                    <li key={t}>
+                      <div className="mb-1 flex justify-between text-sm"><span>{EVENT_LABEL[t] ?? t}</span><span className="tnum font-medium">{n}</span></div>
+                      <div className="h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-danger/80" style={{ width: `${(n / (byType[0]![1] as number)) * 100}%` }} /></div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+            <Card className="lg:col-span-2">
+              <CardTitle right={<span className="text-xs text-muted-foreground">Journeys started by hour</span>}>When {first} drives</CardTitle>
+              <div className="h-44">
+                <ResponsiveContainer>
+                  <BarChart data={hours}>
+                    <XAxis dataKey="h" axisLine={false} tickLine={false} interval={2} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={24} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <Tooltip />
+                    <Bar dataKey="n" name="Journeys" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+            <Card>
+              <CardTitle>Vehicles driven</CardTitle>
+              <ul className="space-y-2">
+                {vehiclesUsed.map(({ v, n }) => v && (
+                  <li key={v.id}>
+                    <Link to="/vehicles/$id" params={{ id: v.id }} className="flex items-center justify-between rounded-lg p-2 hover:bg-secondary">
+                      <span><span className="block text-sm font-medium">{v.reg}</span><span className="text-xs text-muted-foreground">{v.make} {v.model}</span></span>
+                      <Pill tone="muted">{n} trips</Pill>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+
+          <Card className="mt-6">
+            <CardTitle right={<span className="text-xs text-muted-foreground">{mine.length} in period</span>}>Recent journeys</CardTitle>
+            <ul className="-mx-2 divide-y">
+              {mine.slice(0, 8).map((j) => (
+                <li key={j.id}>
+                  <Link to="/journeys/$id" params={{ id: j.id }} className="flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-secondary/60">
+                    <Score value={j.score} size={38} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{placeName(j.from)} → {placeName(j.to)}</span>
+                      <span className="block text-xs text-muted-foreground">{dayLabel(j.ts)} · {time(j.ts)} · {vehicleById(j.v)?.reg}</span>
+                    </span>
+                    <span className="tnum hidden text-sm text-muted-foreground sm:block">{mi(j.dist)} · {j.dur} min</span>
+                    {j.events.length > 0 && <Pill tone="warning">{j.events.length}</Pill>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
     </>
   );
 }
