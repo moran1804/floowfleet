@@ -5,6 +5,7 @@ import { seo } from "@/lib/seo";
 import { Card, CardTitle, PageHeader } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicles, driverById, STATUS, toLatLng, type LatLng } from "@/data/fleet";
+import { PlaceSearch } from "@/components/PlaceSearch";
 import { usePlaces, addPlace, removePlace, placeAt } from "@/lib/places";
 
 export const Route = createFileRoute("/places")({
@@ -21,6 +22,8 @@ function Places() {
   const [radius, setRadius] = useState(250);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [draw, setDraw] = useState(true);
+  const [focus, setFocus] = useState<{ center: LatLng; zoom?: number } | null>(null);
 
   const save = async () => {
     if (!pin || !name.trim()) return;
@@ -39,10 +42,21 @@ function Places() {
 
   return (
     <>
-      <PageHeader eyebrow="Fleet" title="Favourite places" sub="Tap the map to drop a place. Vehicles inside it are tagged across the app." />
+      <PageHeader eyebrow="Fleet" title="Favourite places" sub="Search for an address, then click and drag on the map to draw the area. Vehicles inside it are tagged across the app." />
       <div className="grid gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <Card className="overflow-hidden p-2 lg:col-span-3">
+          <div className="flex flex-wrap items-center gap-2 p-2">
+            <div className="min-w-[220px] flex-1"><PlaceSearch onPick={(p, n) => { setFocus({ center: p, zoom: 16 }); setPin(p); if (!name) setName(n.slice(0, 40)); }} /></div>
+            <div className="flex rounded-full border p-0.5 text-xs font-medium">
+              <button onClick={() => setDraw(true)} className={`rounded-full px-3 py-1.5 ${draw ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Draw area</button>
+              <button onClick={() => setDraw(false)} className={`rounded-full px-3 py-1.5 ${!draw ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Move map</button>
+            </div>
+          </div>
           <FleetMap
+            fit={false}
+            zoom={12}
+            focus={focus}
+            onDraw={draw ? (c, r) => { setPin(c); setRadius(r); } : undefined}
             className="h-[320px] md:h-[460px]"
             circles={circles}
             onMapClick={setPin}
@@ -53,12 +67,13 @@ function Places() {
           <Card>
             <CardTitle>Add a place</CardTitle>
             {!pin ? (
-              <p className="text-sm text-muted-foreground">Tap anywhere on the map to choose the spot.</p>
+              <p className="text-sm text-muted-foreground">Click and drag on the map to draw a circle, or click once to drop a 250 m area.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Name, e.g. Office" className="h-10 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring" />
                 <div>
                   <p className="mb-1.5 text-xs text-muted-foreground">Size of area</p>
+                  <div className="mb-2 flex items-center gap-3"><input type="range" min={50} max={3000} step={10} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="flex-1 accent-primary" /><span className="w-16 text-right text-xs font-medium">{radius < 1000 ? `${radius} m` : `${(radius / 1000).toFixed(1)} km`}</span></div>
                   <div className="flex flex-wrap gap-1.5">
                     {RADII.map((r) => (
                       <button key={r} onClick={() => setRadius(r)} className={`rounded-full border px-3 py-1 text-xs font-medium ${radius === r ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"}`}>{r < 1000 ? `${r} m` : "1 km"}</button>
