@@ -43,7 +43,7 @@ function Today() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <Card className="lg:col-span-2">
-          <CardTitle right={<span className="text-xs text-muted-foreground">{actions.length} items</span>}>To deal with today</CardTitle>
+          <CardTitle right={<span className="text-xs text-muted-foreground">{actions.length} items</span>}>Important Actions</CardTitle>
           <ul className="-mx-2 flex flex-col">
             {shown.map((a) => (
               <li key={a.key}>
