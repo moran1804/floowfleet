@@ -16,8 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/AppShell";
 import { Toaster } from "../components/ui/sonner";
-import { isUnlocked } from "../lib/gate.functions";
-import { getUnlockedCache, setUnlockedCache } from "../lib/gate-cache";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -101,19 +100,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   beforeLoad: async ({ location }) => {
+    // Session lives in browser storage, so the check runs client-side only.
+    if (typeof window === "undefined") return;
     const onLogin = location.pathname === "/login";
-    // Once unlocked in this tab, skip the check on client navigations; tolerate network blips.
-    let unlocked = typeof window !== "undefined" && getUnlockedCache();
-    if (!unlocked) {
-      try {
-        unlocked = (await isUnlocked()).unlocked;
-      } catch {
-        try { unlocked = (await isUnlocked()).unlocked; } catch { unlocked = false; }
-      }
-    }
-    if (typeof window !== "undefined") setUnlockedCache(unlocked);
-    if (!unlocked && !onLogin) throw redirect({ to: "/login" });
-    if (unlocked && onLogin) throw redirect({ to: "/" });
+    const { data } = await supabase.auth.getSession();
+    const signedIn = !!data.session;
+    if (!signedIn && !onLogin) throw redirect({ to: "/login" });
+    if (signedIn && onLogin) throw redirect({ to: "/" });
   },
   shellComponent: RootShell,
   component: RootComponent,
