@@ -80,34 +80,18 @@ function DriverDetail() {
     <>
       <Link to="/drivers" className="mb-4 inline-block text-xs text-muted-foreground hover:text-foreground">← Drivers</Link>
 
-      {/* Hero */}
-      <div className="mb-6 overflow-hidden rounded-2xl bg-navy p-6 text-navy-foreground md:p-8">
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-          <div className="flex min-w-0 items-center gap-4">
-            <Avatar ini={d.ini} className="size-14 shrink-0 text-lg" />
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider opacity-70">{d.role} · Driver dashboard</p>
-              <h1 className="truncate font-display text-3xl md:text-4xl">{d.name}</h1>
-              <p className="text-sm opacity-70">{d.phone}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-5">
-            <div className="rounded-full bg-background p-1.5"><Score value={s.journeys ? s.overall : d.score} size={88} /></div>
-            <div>
-              <p className="text-xs uppercase tracking-wider opacity-70">Overall score</p>
-              <p className="flex items-center gap-1 text-sm">
-                {delta === null ? <><Minus className="size-4" /> No prior data</> : delta >= 0 ? <><TrendingUp className="size-4 text-success" /> +{delta} vs previous</> : <><TrendingDown className="size-4 text-danger" /> {delta} vs previous</>}
-              </p>
-              <p className="mt-0.5 text-xs opacity-70">Fleet average {fleet.overall}</p>
-            </div>
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar ini={d.ini} className="size-12 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">{d.role} · Driver dashboard</p>
+            <h1 className="truncate font-display text-3xl">{d.name}</h1>
+            <p className="text-sm text-muted-foreground">{d.phone}</p>
           </div>
         </div>
-      </div>
-
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Showing {first}'s driving for the selected period</p>
         <DateRangePicker from={from} to={to} onChange={setRange} />
       </div>
+
 
       {s.journeys > 0 && <div className="mb-6"><ScoreBoard s={s} title="Overall score" note={`${s.journeys} journeys · weighted by miles`} /></div>}
 
