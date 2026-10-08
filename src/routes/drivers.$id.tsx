@@ -51,13 +51,16 @@ function DriverDetail() {
   const business = mine.filter((j) => j.cls === "Business").length;
   const vehiclesUsed = [...new Set(mine.map((j) => j.v))].map((v) => ({ v: vehicleById(v), n: mine.filter((j) => j.v === v).length }));
 
-  // Trend: per day for ≤31 days, otherwise per week
+  // Trend: per day for ≤45 days, otherwise every 3 days
   const days = differenceInCalendarDays(to, from) + 1;
-  const bucket = days > 31 ? 7 : 1;
-  const trend: { label: string; score: number | null }[] = [];
+  const bucket = days > 45 ? 3 : 1;
+  const pick = (a: ReturnType<typeof aggregate>) => (metric === "overall" ? a.overall : a.subs[metric]);
+  const trend: { label: string; score: number | null; fleet: number | null }[] = [];
   for (let t = from.getTime(); t <= to.getTime(); t += bucket * DAY) {
-    const a = aggregate(mine.filter((j) => j.ts >= t && j.ts < t + bucket * DAY));
-    trend.push({ label: format(new Date(t), "d MMM"), score: a.journeys ? a.overall : null });
+    const inB = (j: any) => j.ts >= t && j.ts < t + bucket * DAY;
+    const a = aggregate(mine.filter(inB));
+    const f = aggregate(inRange.filter(inB));
+    trend.push({ label: format(new Date(t), "d MMM"), score: a.journeys ? pick(a) : null, fleet: f.journeys ? pick(f) : null });
   }
   const hours = Array.from({ length: 24 }, (_, h) => ({ h: `${h}`, n: mine.filter((j) => new Date(j.ts).getHours() === h).length }));
 
@@ -119,16 +122,24 @@ function DriverDetail() {
         <>
           <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="lg:col-span-2">
-              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 7 ? "Weekly" : "Daily"} · dashed line = fleet</span>}>Score trend</CardTitle>
+              <CardTitle right={<span className="text-xs text-muted-foreground">{bucket === 1 ? "Daily" : "Every 3 days"} · dashed = fleet</span>}>Score trend</CardTitle>
+              <div className="-mt-1 mb-3 flex flex-wrap gap-1.5">
+                {(["overall", ...SCORE_KEYS] as const).map((k) => (
+                  <button key={k} onClick={() => setMetric(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${metric === k ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                    {k === "overall" ? "Overall" : SCORE_LABEL[k]}
+                  </button>
+                ))}
+              </div>
               <div className="h-60">
                 <ResponsiveContainer>
                   <AreaChart data={trend}>
                     <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
                     <XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                    <YAxis domain={[40, 100]} axisLine={false} tickLine={false} width={28} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                    <Tooltip />
-                    <ReferenceLine y={fleet.overall} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
-                    <Area dataKey="score" name="Score" connectNulls stroke="var(--primary)" strokeWidth={2} fill="url(#g)" />
+                    <YAxis domain={[(m: number) => Math.max(0, Math.floor((m - 4) / 5) * 5), (m: number) => Math.min(100, Math.ceil((m + 4) / 5) * 5)]} allowDecimals={false} axisLine={false} tickLine={false} width={28} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                    <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                    <Area dataKey="fleet" name="Fleet" connectNulls stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeWidth={1.5} fill="none" dot={false} />
+                    <Area dataKey="score" name={metric === "overall" ? "Score" : SCORE_LABEL[metric]} connectNulls stroke="var(--primary)" strokeWidth={2} fill="url(#g)" dot={{ r: 2.5, fill: "var(--primary)", strokeWidth: 0 }} activeDot={{ r: 4 }} />
+
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
