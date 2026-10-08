@@ -30,7 +30,7 @@ function Today() {
 
   return (
     <>
-      <PageHeader eyebrow="Good morning, Mike" title="Fleet Dashboard" sub="Two things need you before lunch. Everything else is running smoothly." />
+      <PageHeader eyebrow="Good morning, Mike" title="Fleet Dashboard" />
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat label="On the road now" value={`${moving} of ${vehicles.length}`} hint="2 at customer sites" />
