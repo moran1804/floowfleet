@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { seo } from "@/lib/seo";
-import { PlaceTag, usePlaces } from "@/lib/places";
+import { PlaceTag, usePlaces, placeAt } from "@/lib/places";
+import { MapPin } from "lucide-react";
+import type { LatLng } from "@/data/fleet";
 import { Pill, Avatar } from "@/components/ff";
 import { FleetMap, TONE_HEX } from "@/components/FleetMap";
 import { vehicles, driverById, STATUS, toLatLng, journeys, NOW } from "@/data/fleet";
@@ -14,6 +16,9 @@ export const Route = createFileRoute("/map")({
 function LiveMap() {
   const [sel, setSel] = useState<string | null>("v1");
   const places = usePlaces();
+  const [showPlaces, setShowPlaces] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [focus, setFocus] = useState<{ center: LatLng; zoom?: number } | null>(null);
   const v = vehicles.find((x) => x.id === sel);
   const today = v ? journeys.filter((j) => j.v === v.id && j.ts > new Date(NOW).setHours(0, 0, 0, 0)) : [];
   return (
@@ -54,10 +59,39 @@ function LiveMap() {
           </div>
         )}
       </aside>
+      <div className="relative order-1 lg:order-none">
+      <div className="absolute right-3 top-3 z-10 w-64 max-w-[calc(100%-1.5rem)] rounded-xl border bg-card/95 shadow-lg backdrop-blur">
+        <div className="flex items-center gap-2 p-2.5">
+          <button onClick={() => setMenuOpen((o) => !o)} className="flex flex-1 items-center gap-2 text-left text-sm font-medium">
+            <MapPin className="size-4 text-primary" /> Favourite places
+            <span className="text-xs font-normal text-muted-foreground">{places.length}</span>
+          </button>
+          <button role="switch" aria-checked={showPlaces} aria-label="Show favourite places" onClick={() => setShowPlaces((s) => !s)} className={`relative h-5 w-9 rounded-full transition-colors ${showPlaces ? "bg-primary" : "bg-muted"}`}>
+            <span className={`absolute top-0.5 size-4 rounded-full bg-background shadow transition-all ${showPlaces ? "left-[18px]" : "left-0.5"}`} />
+          </button>
+        </div>
+        {menuOpen && (
+          <ul className="max-h-64 overflow-y-auto border-t p-1">
+            {places.length === 0 && <li className="p-2 text-xs text-muted-foreground">No places saved yet.</li>}
+            {places.map((p) => {
+              const n = vehicles.filter((x) => placeAt(toLatLng(x.x, x.y), [p])).length;
+              return (
+                <li key={p.id}>
+                  <button onClick={() => { setShowPlaces(true); setFocus({ center: { lat: p.lat, lng: p.lng }, zoom: p.radius_m <= 400 ? 16 : p.radius_m <= 900 ? 15 : 14 }); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-secondary">
+                    <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+                    <span className="text-xs text-muted-foreground">{n ? `${n} here` : `${p.radius_m} m`}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
       <FleetMap
-        className="order-1 h-[45vh] min-h-[280px] rounded-none lg:order-none lg:h-full"
+        focus={focus}
+        className="h-[45vh] min-h-[280px] rounded-none lg:h-full"
         fit={false}
-        circles={places.map((p) => ({ id: p.id, center: { lat: p.lat, lng: p.lng }, radius: p.radius_m }))}
+        circles={(showPlaces ? places : []).map((p) => ({ id: p.id, center: { lat: p.lat, lng: p.lng }, radius: p.radius_m }))}
         zoom={11}
         center={v ? toLatLng(v.x, v.y) : undefined}
         markers={vehicles.map((x) => ({
@@ -71,6 +105,7 @@ function LiveMap() {
           onClick: () => setSel(x.id),
         }))}
       />
+      </div>
     </div>
   );
 }
