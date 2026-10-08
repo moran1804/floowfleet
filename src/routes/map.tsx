@@ -59,7 +59,7 @@ function LiveMap() {
           </div>
         )}
       </aside>
-      <div className="relative order-1 lg:order-none">
+      <div className="relative order-1 min-w-0 lg:order-none lg:h-full">
       <div className="absolute right-3 top-3 z-10 w-64 max-w-[calc(100%-1.5rem)] rounded-xl border bg-card/95 shadow-lg backdrop-blur">
         <div className="flex items-center gap-2 p-2.5">
           <button onClick={() => setMenuOpen((o) => !o)} className="flex flex-1 items-center gap-2 text-left text-sm font-medium">

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ReactNode } from "react";
@@ -22,6 +22,7 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const isMap = useRouterState({ select: (r) => r.location.pathname }) === "/map";
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? "")); }, []);
@@ -81,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 animate-in fade-in duration-300 md:px-10 md:py-10">{children}</main>
+        <main className={`mx-auto w-full min-w-0 flex-1 ${isMap ? "max-w-none" : "max-w-[1680px]"} px-4 py-6 animate-in fade-in duration-300 md:px-10 md:py-10`}>{children}</main>
       </div>
     </div>
   );
